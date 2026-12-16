@@ -194,6 +194,10 @@
   label.chk { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--ink); margin-top: 10px; }
   label.chk input { width: auto; }
   .calc-res { margin-top: 16px; }
+  .sug { margin-top: 14px; background: var(--brand-soft); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .sug b { color: var(--brand); }
+  .sug ul { margin: 4px 0 0; padding-left: 18px; }
+  .sug .alerta { color: var(--warn); margin-top: 6px; }
   .calc-res .linha { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
   .calc-res .linha b { font-variant-numeric: tabular-nums; }
   .calc-res .fim { font-size: 17px; color: var(--ok); }
@@ -326,6 +330,7 @@
     <button type="button" data-d="5">5 dias</button><button type="button" data-d="10">10</button>
     <button type="button" data-d="15">15</button><button type="button" data-d="30">30</button>
   </div>
+  <div id="cSug"></div>
   <div id="cRes"></div>
 </dialog>
 
@@ -970,7 +975,7 @@ function cardHtml(it) {
       ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão PDF</a>` : ""}
       ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Documento</a>` : ""}
       <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº</button>
-      <button type="button" data-acao="prazo" data-i="${idx}">Calcular prazo</button>
+      <button type="button" data-acao="prazo" data-i="${idx}">Sugerir prazo</button>
     </div>
   </article>`;
 }
@@ -1062,8 +1067,87 @@ function rodarCalc() {
   );
 }
 
-function abrirCalc(disp) {
+/* ----- Sugestão de prazo a partir do texto (heurística; sempre conferir) ----- */
+
+const EXTENSO = { um: 1, dois: 2, tres: 3, cinco: 5, oito: 8, dez: 10, quinze: 15, vinte: 20, trinta: 30, sessenta: 60, noventa: 90 };
+
+function sugerirPrazo(it) {
+  const texto = semAcento(it._textoPuro || htmlParaTexto(it.texto));
+  const classe = semAcento(it.nomeClasse || "");
+  const tudo = classe + " " + texto;
+  const base = [], alertas = [];
+
+  const penal = /criminal|penal|habeas|sentido estrito|revisao criminal|execucao penal|reu preso|inquerito|denuncia/.test(tudo + " " + semAcento(it._orgaoNome || ""));
+  const tipo = penal ? "penal" : "civel";
+  base.push(penal ? "Matéria penal (classe/órgão/texto): dias corridos." : "Matéria cível: dias úteis.");
+
+  let dias = null;
+  // 1) Prazo escrito no próprio ato: "prazo de 15 (quinze) dias", "em 10 dias", "no prazo de cinco dias".
+  const m1 = texto.match(/prazo (?:legal |comum |sucessivo )?de (\d{1,3})\s*(?:\([a-z ]+\)\s*)?(?:dias|horas)/) ||
+             texto.match(/(?:em|no prazo de|dentro de) (\d{1,3})\s*(?:\([a-z ]+\)\s*)?dias/) ||
+             texto.match(/(\d{1,3}) \([a-z ]+\) dias/);
+  const m2 = !m1 && texto.match(/prazo (?:legal |comum |sucessivo )?de (um|dois|tres|cinco|oito|dez|quinze|vinte|trinta|sessenta|noventa) dias/);
+  if (m1 || m2) {
+    dias = m1 ? parseInt(m1[1], 10) : EXTENSO[m2[1]];
+    base.push(`O ato fixa o prazo: "${(m1 || m2)[0]}".`);
+    if (/horas/.test((m1 || m2)[0])) alertas.push("O prazo está em horas; a calculadora conta em dias.");
+  }
+
+  // 2) Prazos legais pelo tipo de ato/recurso mencionado.
+  if (dias == null) {
+    const regras = [
+      [/embargos de declaracao|embargos declaratorios/, penal ? 2 : 5, penal ? "Embargos de declaração no processo penal: 2 dias (CPP, art. 619)." : "Embargos de declaração: 5 dias (CPC, art. 1.023)."],
+      [/sentido estrito/, 2, "Razões/contrarrazões de recurso em sentido estrito: 2 dias (CPP, art. 588)."],
+      [/(contra)?-?razoes/.test(texto) && penal && /apelacao/.test(tudo) ? /./ : /$^/, 8, "Razões/contrarrazões de apelação criminal: 8 dias (CPP, art. 600)."],
+      [/agravo interno|agravo regimental/, penal ? 5 : 15, penal ? "Agravo regimental em matéria penal: 5 dias (Lei 8.038/1990, art. 39)." : "Agravo interno e resposta: 15 dias (CPC, art. 1.021)."],
+      [/recurso especial|recurso extraordinario/, 15, "Recurso especial/extraordinário e contrarrazões: 15 dias (CPC, arts. 1.003 e 1.030)."],
+      [/contrarrazoes/, 15, "Contrarrazões: 15 dias (CPC, art. 1.010, § 1º)."],
+    ];
+    for (const [re, d, motivo] of regras) {
+      if (re.test(tudo)) { dias = d; base.push(motivo); break; }
+    }
+  }
+  // 3) Acórdão/decisão sem prazo no texto: prazo para recorrer.
+  if (dias == null && /acordao|monocratica/.test(semAcento(it.tipoDocumento || "") + " " + texto.slice(0, 200))) {
+    dias = penal ? 5 : 15;
+    base.push(penal
+      ? "Acórdão/decisão em matéria penal: sugerido o menor prazo recursal comum (agravo regimental ou embargos infringentes, 5 a 10 dias). Confira o recurso cabível."
+      : "Acórdão/decisão cível: prazo recursal geral de 15 dias (CPC, art. 1.003, § 5º).");
+  }
+  // 4) Nada encontrado: prazo supletivo.
+  if (dias == null) {
+    dias = 5;
+    base.push("Sem prazo no texto: 5 dias (CPC, art. 218, § 3º; no penal, prazo usual de manifestação).");
+  }
+
+  // Prazo em dobro: Fazenda Pública, MP e Defensoria (cível); no penal, só Defensoria.
+  const dest = semAcento((it.destinatarios || []).map((d) => d.nome).join(" | ") + " " + texto.slice(0, 600));
+  let dobro = false;
+  if (/defensoria/.test(dest)) { dobro = true; base.push("Defensoria Pública: prazo em dobro (CPC, art. 186; LC 80/1994)."); }
+  else if (!penal && /estado do acre|municipio|fazenda|procuradoria|ministerio publico|instituto|autarquia|inss|uniao/.test(dest)) {
+    dobro = true; base.push("Fazenda Pública/MP entre os destinatários: prazo em dobro (CPC, arts. 180 e 183). Não vale quando a lei fixa prazo próprio para o ente.");
+  }
+
+  if (/pessoalmente|intimacao pessoal|intime-se pessoalmente/.test(texto)) alertas.push("O ato manda intimar pessoalmente: o prazo pode correr da intimação pessoal, não da publicação no DJEN.");
+  if (/reu preso|preso/.test(texto) && penal) alertas.push("Menciona réu preso: confira prioridade e prazos específicos.");
+  if (/sucessivo/.test(texto)) alertas.push("Prazo sucessivo: cada parte conta a partir do fim do prazo da anterior.");
+
+  return { dias, tipo, dobro, base, alertas };
+}
+
+function abrirCalc(disp, it) {
   $("cDisp").value = disp || $("cDisp").value || hojeISO();
+  $("cSug").innerHTML = "";
+  if (it) {
+    const sg = sugerirPrazo(it);
+    $("cDias").value = sg.dias;
+    $("cTipo").value = sg.tipo;
+    $("cDobro").checked = sg.dobro;
+    $("cSug").innerHTML = `<div class="sug"><b>Prazo sugerido: ${sg.dias} dias ${sg.tipo === "civel" ? "úteis" : "corridos"}${sg.dobro ? " (em dobro)" : ""}</b> para ${esc(itemProcesso(it))}
+      <ul>${sg.base.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+      ${sg.alertas.map((a) => `<div class="alerta">⚠ ${esc(a)}</div>`).join("")}
+      <div style="margin-top:6px;color:var(--muted)">Sugestão automática a partir do texto. Ajuste os campos acima se não for o caso.</div></div>`;
+  }
   $("calc").showModal();
   rodarCalc();
 }
@@ -1111,7 +1195,7 @@ function init() {
       b.textContent = t.classList.contains("open") ? "Recolher texto" : "Ver texto completo";
     } else if (b.dataset.acao === "copiarCert") copiar(textoCertidao(it));
     else if (b.dataset.acao === "copiarProc") copiar(itemProcesso(it));
-    else if (b.dataset.acao === "prazo") abrirCalc((it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10));
+    else if (b.dataset.acao === "prazo") abrirCalc((it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10), it);
   });
   $("resumo").addEventListener("click", (e) => {
     const m = e.target.closest("[data-modo]");
