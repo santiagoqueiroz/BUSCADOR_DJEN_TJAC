@@ -258,9 +258,8 @@
     background: var(--md-primary); color: var(--md-on-primary);
     padding: 16px 28px; border-bottom: 0;
   }
-  header h1 { font-size: 22px; font-weight: 500; padding-left: 16px; border-left: 1px solid rgba(255,255,255,.4); }
+  header h1 { font-size: 22px; font-weight: 500; }
   header { align-items: center; }
-  header .logo { height: 46px; display: block; }
   header .ver { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 500; }
   .panel { border: 0; background: var(--md-surface-container-low); border-radius: 24px; box-shadow: none; }
   aside.panel { padding: 20px; }
@@ -313,13 +312,14 @@
   .calc-res .fim { color: var(--md-primary); font-weight: 500; }
   .toast { border-radius: 4px; background: #2d322e; }
   .credit a, .credit strong { color: var(--md-on-surface); }
+  .nao-oficial { background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .nao-oficial strong { color: var(--md-on-primary-container); }
 </style>
 </head>
 <body>
 
 <header>
-  <img src="logo-tjac-branco.png" alt="Poder Judiciário do Estado do Acre" class="logo" />
-  <h1>Buscador DJEN – 2º Grau</h1>
+  <h1>Buscador DJEN – TJAC 2º Grau</h1>
   <span class="sub">Conferência de publicações no Diário de Justiça Eletrônico Nacional</span>
   <span class="ver">Versão 2.0 (teste)</span>
 </header>
@@ -388,6 +388,7 @@
     </details>
 
     <div class="credit">
+      <div class="nao-oficial"><strong>Ferramenta não oficial.</strong> Para informações oficiais, procure a secretaria do processo.</div>
       Buscador criado por <strong>José Santiago de Queiroz Neto</strong> – Técnico Judiciário – Matrícula 7001567 – com uso de IA.<br />
       Contato: <a href="mailto:jose.neto@tjac.jus.br">jose.neto@tjac.jus.br</a><br />
       Dados: API pública do DJEN (CNJ). Funciona a partir de conexões no Brasil.
