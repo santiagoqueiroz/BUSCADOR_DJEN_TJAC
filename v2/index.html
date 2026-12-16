@@ -269,7 +269,7 @@
       <label for="modeloCert">Modelo do texto de certidão</label>
       <textarea id="modeloCert"></textarea>
       <div class="hint">
-        Campos: {TITULO} (ex.: DIVULGADO DESPACHO), {quando} ("desta data" ou "em dd/mm/aaaa"), {tipo}, {processo}, {orgao}, {disponibilizacao}, {publicacao}, {comunicacao}, {link}.
+        Campos: {TITULO} (ex.: DIVULGADO DESPACHO), {quando} ("desta data" ou "em dd/mm/aaaa"), {tipo}, {processo}, {orgao}, {disponibilizacao}, {publicacao}, {comunicacao}, {link} (documento), {linkPublicacao} (publicação no DJEN).
         Fica salvo neste navegador.
       </div>
       <div class="quick"><button type="button" id="btnModeloPadrao">Restaurar padrão</button></div>
@@ -383,7 +383,7 @@ const MODELO_PADRAO =
   "{TITULO}\n\n" +
   "Diário da Justiça Eletrônico Nacional - DJEN, {quando}, considerando-se como data da publicação, " +
   "o primeiro dia útil seguinte ao da disponibilização da informação. A contagem do prazo terá início " +
-  "no primeiro dia útil que seguir ao da publicação. Link da publicação: https://comunica.pje.jus.br.";
+  "no primeiro dia útil que seguir ao da publicação. Link da publicação: {linkPublicacao}";
 
 /* ===================== Calendário forense (TJAC, 2º grau – Rio Branco) ===================== */
 
@@ -778,6 +778,8 @@ function textoCertidao(it) {
     publicacao: br(proximoDiaUtil(disp)),
     comunicacao: it.numeroComunicacao ?? it.id ?? "",
     link: it.link || "",
+    // Link oficial da publicação no DJEN (certidão da comunicação); sem hash, cai no portal.
+    linkPublicacao: it.hash ? `${API}/${it.hash}/certidao` : "https://comunica.pje.jus.br",
   };
   return modelo.replace(/\{(\w+)\}/g, (m, k) => (k in campos ? campos[k] : m));
 }
@@ -1071,7 +1073,7 @@ function abrirCalc(disp) {
 function init() {
   $("dataIni").value = hojeISO();
   $("dataFim").value = hojeISO();
-  $("modeloCert").value = localStorage.getItem("djen_modelo_cert_v2") || MODELO_PADRAO;
+  $("modeloCert").value = localStorage.getItem("djen_modelo_cert_v3") || MODELO_PADRAO;
   montarSelectOrgaos();
 
   $("btnBuscar").onclick = consultar;
@@ -1087,14 +1089,14 @@ function init() {
     const d = soDigitos($("processo").value);
     if (d.length === 20) $("processo").value = mascaraCNJ(d);
   });
-  $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert_v2", $("modeloCert").value));
+  $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert_v3", $("modeloCert").value));
   $("btnCalc").onclick = () => abrirCalc();
   ["cDisp", "cDias", "cTipo", "cDobro"].forEach((id) => $(id).addEventListener("input", rodarCalc));
   $("cTipo").addEventListener("change", rodarCalc);
   $("cAtalhos").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) { $("cDias").value = b.dataset.d; rodarCalc(); } });
   $("feriadosExtra").value = localStorage.getItem("djen_feriados_extra") || "";
   $("feriadosExtra").addEventListener("input", () => localStorage.setItem("djen_feriados_extra", $("feriadosExtra").value));
-  $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert_v2"); };
+  $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert_v3"); };
 
   // Ações dos cards (delegação de eventos).
   $("lista").addEventListener("click", (e) => {
