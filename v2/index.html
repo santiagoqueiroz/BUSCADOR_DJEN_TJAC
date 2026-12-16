@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#1b5e3b" />
+<meta name="theme-color" content="#a01128" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <title>Buscador DJEN – TJAC 2º Grau (v2)</title>
@@ -78,6 +78,7 @@
   }
   input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: var(--brand); }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row input { min-width: 0; padding-left: 8px; padding-right: 6px; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
   details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -220,23 +221,23 @@
   .x-unused div { display: flex; justify-content: space-between; gap: 8px; }
   .x-unused code { color: var(--muted); }
 
-  /* ===================== Tema Material 3 – cores TJAC (verde e dourado) ===================== */
+  /* ===================== Tema Material 3 – cores do site do TJAC (vinho #a01128) ===================== */
   :root {
-    --md-primary: #1b5e3b;          /* verde TJAC */
+    --md-primary: #a01128;          /* vinho TJAC */
     --md-on-primary: #ffffff;
-    --md-primary-container: #c8ecd3;
-    --md-on-primary-container: #002111;
-    --md-secondary: #8a6d1f;        /* dourado */
-    --md-secondary-container: #fbe7b5;
-    --md-on-secondary-container: #281900;
-    --md-surface: #f7faf6;
-    --md-surface-container-low: #f1f5f0;
-    --md-surface-container: #ebefea;
-    --md-surface-container-high: #e5e9e4;
-    --md-on-surface: #181d19;
-    --md-on-surface-variant: #414942;
-    --md-outline: #717971;
-    --md-outline-variant: #c1c9c0;
+    --md-primary-container: #ffdad9;
+    --md-on-primary-container: #40000a;
+    --md-secondary: #775656;
+    --md-secondary-container: #f6dcdc;
+    --md-on-secondary-container: #2c1515;
+    --md-surface: #fafafa;
+    --md-surface-container-low: #f4f4f4;
+    --md-surface-container: #eeeeee;
+    --md-surface-container-high: #e8e6e6;
+    --md-on-surface: #353535;
+    --md-on-surface-variant: #5e5e5e;
+    --md-outline: #857373;
+    --md-outline-variant: #dcd6d6;
     --bg: var(--md-surface);
     --card: #ffffff;
     --ink: var(--md-on-surface);
@@ -255,9 +256,11 @@
   body { font-family: Roboto, "Segoe UI", system-ui, sans-serif; background: var(--md-surface); letter-spacing: .01em; }
   header {
     background: var(--md-primary); color: var(--md-on-primary);
-    padding: 16px 28px; border-bottom: 4px solid #c9a227;
+    padding: 16px 28px; border-bottom: 0;
   }
-  header h1 { font-size: 22px; font-weight: 500; }
+  header h1 { font-size: 22px; font-weight: 500; padding-left: 16px; border-left: 1px solid rgba(255,255,255,.4); }
+  header { align-items: center; }
+  header .logo { height: 46px; display: block; }
   header .ver { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 500; }
   .panel { border: 0; background: var(--md-surface-container-low); border-radius: 24px; box-shadow: none; }
   aside.panel { padding: 20px; }
@@ -268,16 +271,16 @@
   }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--md-primary); outline-offset: -2px; border-color: transparent; }
   button { border-radius: 20px; border: 1px solid var(--md-outline); padding: 8px 16px; font-weight: 500; background: transparent; color: var(--md-primary); }
-  button:hover { background: rgba(27,94,59,.08); border-color: var(--md-outline); }
+  button:hover { background: rgba(160,17,40,.06); border-color: var(--md-outline); }
   button.primary { border-radius: 20px; background: var(--md-primary); color: var(--md-on-primary); border: 0; padding: 12px; box-shadow: var(--elev1); }
-  button.primary:hover { filter: none; box-shadow: var(--elev2); background: #1f6b44; }
+  button.primary:hover { filter: none; box-shadow: var(--elev2); background: #8c0f23; }
   #btnCalc { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border: 0; }
-  #btnCalc:hover { background: #f5dc9c; }
+  #btnCalc:hover { background: #efcfd0; }
   .quick button { border-radius: 8px; padding: 4px 10px; color: var(--md-on-surface-variant); }
   details { border-top-color: var(--md-outline-variant); }
   summary { color: var(--md-primary); font-weight: 500; }
   .status { border-radius: 12px; }
-  .status.ok { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .status.ok { background: #f4fdf0; color: #2e5b2a; }
   .toolbar input { border-radius: 28px; background: var(--md-surface-container-high); border: 0; padding: 10px 18px; }
   .toolbar select { border-radius: 8px; }
   .seg { border: 1px solid var(--md-outline); border-radius: 20px; }
@@ -285,7 +288,7 @@
   .seg button.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
   .chip { border-radius: 8px; border-color: var(--md-outline); color: var(--md-on-surface-variant); background: transparent; padding: 5px 12px; font-weight: 500; }
   .chip.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
-  .item { border: 0; border-radius: 16px; box-shadow: var(--elev1); padding: 16px 20px 12px; }
+  .item { border: 0; border-left: 4px solid var(--md-primary); border-radius: 16px; box-shadow: var(--elev1); padding: 16px 20px 12px; }
   .item:hover { box-shadow: var(--elev2); }
   .item.cancel { background: #fff8f7; }
   .tipo { color: var(--md-primary); font-weight: 600; }
@@ -315,7 +318,8 @@
 <body>
 
 <header>
-  <h1>Buscador DJEN – TJAC 2º Grau</h1>
+  <img src="logo-tjac-branco.png" alt="Poder Judiciário do Estado do Acre" class="logo" />
+  <h1>Buscador DJEN – 2º Grau</h1>
   <span class="sub">Conferência de publicações no Diário de Justiça Eletrônico Nacional</span>
   <span class="ver">Versão 2.0 (teste)</span>
 </header>
