@@ -11,7 +11,7 @@ Versão de teste, ao lado da página atual (`../index.html`). Abra `v2/index.htm
 - **Certidão DJEN (PDF)** direto de cada publicação e botão **"Copiar texto de certidão"** com modelo editável.
 - Data de publicação estimada (próximo dia útil; **não considera feriados**, confira antes de certificar).
 - Procurar dentro dos resultados, exportar planilha (CSV), imprimir.
-- Ferramenta para **descobrir códigos de órgãos** que ainda não estão na lista.
+- **31 órgãos do 2º grau** (câmaras, pleno, presidência, vice, secretarias, gabinetes e plantão), com consulta por grupo.
 
 ## Observações
 - A API do DJEN só responde a conexões do Brasil.

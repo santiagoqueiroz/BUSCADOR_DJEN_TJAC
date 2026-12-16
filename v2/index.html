@@ -115,7 +115,8 @@
   .summary .big { font-size: 18px; font-weight: 650; }
   .summary .spacer { flex: 1; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-  .toolbar input, .toolbar select { width: auto; min-width: 200px; }
+  .toolbar input, .toolbar select { width: auto; }
+  .toolbar select { min-width: 150px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .chip {
     font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line);
@@ -133,39 +134,33 @@
   .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
   .empty strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 6px; }
 
-  .group-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 8px; }
+  .group-title { font-size: 14px; font-weight: 650; color: var(--ink); margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 
   .item {
     background: var(--card);
     border: 1px solid var(--line);
-    border-left: 4px solid var(--brand);
     border-radius: var(--radius);
-    padding: 14px 16px;
-    margin-bottom: 12px;
+    padding: 14px 18px 10px;
+    margin-bottom: 10px;
   }
-  .item.cancel { border-left-color: var(--err); }
-  .item-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
-  .proc { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 15px; }
+  .item.cancel { border-color: #f0c4c6; background: #fffafa; }
+  .item-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .tipo { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--brand); }
+  .proc { font-family: ui-monospace, Consolas, monospace; font-weight: 600; font-size: 14px; }
+  .orig { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .orig.saj { color: #6a2fa0; }
+  .orig.eproc { color: #0b6b6b; }
+  .data { margin-left: auto; font-size: 13px; color: var(--muted); }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
   .tag.red { background: var(--err-soft); color: var(--err); }
-  .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .meta b { color: var(--ink); font-weight: 600; }
-  .parts { font-size: 13px; margin-top: 6px; color: var(--muted); }
-  .parts b { color: var(--ink); font-weight: 600; }
-  .texto {
-    margin-top: 10px; font-size: 14px; text-align: justify; white-space: pre-wrap;
-    max-height: 7.5em; overflow: hidden; position: relative;
-  }
-  .texto.open { max-height: none; }
-  .texto.longo:not(.open)::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5em;
-    background: linear-gradient(transparent, #fff);
-  }
-  mark { background: var(--mark); padding: 0 1px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .actions a, .actions button { font-size: 13px; padding: 5px 10px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-  .actions a:hover, .actions button:hover { border-color: var(--brand); }
-  .actions .cert { background: var(--ok-soft); border-color: #bfe3cf; color: var(--ok); font-weight: 600; }
+  .texto { margin-top: 8px; font-size: 14px; line-height: 1.6; text-align: justify; white-space: pre-wrap; }
+  .texto .cab { color: var(--muted); }
+  .texto .cerne { background: #fff6c0; color: var(--ink); padding: 1px 2px; border-radius: 2px; }
+  .texto .num { color: darkred; font-weight: 700; }
+  mark { background: #ffd46b; padding: 0 1px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .actions a, .actions button { font-size: 13px; padding: 0; border: 0; background: none; color: var(--brand); text-decoration: none; cursor: pointer; }
+  .actions a:hover, .actions button:hover { text-decoration: underline; }
 
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button { border: 0; border-radius: 0; padding: 6px 14px; }
@@ -194,9 +189,9 @@
   .toast.show { opacity: 1; }
 
   textarea { width: 100%; min-height: 110px; font: 13px/1.4 ui-monospace, Consolas, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
-  .orgaos-list { font-size: 13px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; margin-top: 6px; }
-  .orgaos-list div { display: flex; justify-content: space-between; gap: 8px; }
-  .orgaos-list code { color: var(--muted); }
+  .x-unused { font-size: 13px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; margin-top: 6px; }
+  .x-unused div { display: flex; justify-content: space-between; gap: 8px; }
+  .x-unused code { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -213,7 +208,7 @@
 
     <label for="orgao">Órgão</label>
     <select id="orgao"></select>
-    <div class="hint">"Todos" consulta cada órgão do 2º grau da lista.</div>
+    <div class="hint">Dá pra consultar um órgão, um grupo (ex.: todos os gabinetes) ou o 2º grau inteiro.</div>
 
     <label>Período de disponibilização</label>
     <div class="row">
@@ -259,17 +254,6 @@
       </div>
       <div class="quick"><button type="button" id="btnModeloPadrao">Restaurar padrão</button></div>
 
-      <label style="margin-top:16px">Descobrir órgãos do 2º grau</label>
-      <div class="hint">
-        Testa códigos próximos aos já conhecidos e mostra os que tiveram publicações nos últimos 60 dias.
-        Leva cerca de 1 minuto. Os órgãos achados entram na lista deste navegador.
-      </div>
-      <div class="quick">
-        <button type="button" id="btnDescobrir">Descobrir órgãos</button>
-        <button type="button" id="btnExportOrgaos">Copiar lista</button>
-        <button type="button" id="btnResetOrgaos">Voltar à lista padrão</button>
-      </div>
-      <div class="orgaos-list" id="orgaosList"></div>
     </details>
 
     <div class="credit">
@@ -304,23 +288,42 @@ const POR_PAGINA = 100;
 const MAX_PAGINAS = 50;
 const PAUSA_MS = 350;
 
-// Órgãos do 2º grau conhecidos (código usado pela API do DJEN).
-const ORGAOS_PADRAO = [
-  { id: "48862", nome: "Vice-Presidência" },
-  { id: "48867", nome: "Câmara Criminal" },
-  { id: "48870", nome: "Primeira Câmara Cível" },
-  { id: "48871", nome: "Segunda Câmara Cível" },
-  { id: "48878", nome: "Pleno Jurisdicional" },
-  { id: "52077", nome: "Câmaras Cíveis Reunidas" },
-  { id: "61579", nome: "Plantão Judiciário" },
+// Órgãos do 2º grau do TJAC (códigos da lista do Comunica PJe/CNJ, dez/2026).
+// Alguns órgãos têm código antigo e novo; os dois ficam na lista.
+const ORGAOS = [
+  { id: "48870", nome: "Primeira Câmara Cível", grupo: "Órgãos julgadores" },
+  { id: "104029", nome: "1ª Câmara Cível", grupo: "Órgãos julgadores" },
+  { id: "48871", nome: "Segunda Câmara Cível", grupo: "Órgãos julgadores" },
+  { id: "106486", nome: "2ª Câmara Cível", grupo: "Órgãos julgadores" },
+  { id: "48867", nome: "Câmara Criminal", grupo: "Órgãos julgadores" },
+  { id: "52077", nome: "Câmaras Cíveis Reunidas", grupo: "Órgãos julgadores" },
+  { id: "48878", nome: "Tribunal Pleno Jurisdicional", grupo: "Órgãos julgadores" },
+  { id: "61572", nome: "Presidência", grupo: "Presidência e Vice" },
+  { id: "121512", nome: "Gabinete da Presidência", grupo: "Presidência e Vice" },
+  { id: "108716", nome: "Presidência - Precatório", grupo: "Presidência e Vice" },
+  { id: "93469", nome: "Presidência - Precatórios", grupo: "Presidência e Vice" },
+  { id: "48862", nome: "Vice-Presidência", grupo: "Presidência e Vice" },
+  { id: "103062", nome: "Secretaria da 1ª Câmara Cível", grupo: "Secretarias" },
+  { id: "102795", nome: "Secretaria da 2ª Câmara Cível", grupo: "Secretarias" },
+  { id: "114006", nome: "Secretaria da Câmara Criminal", grupo: "Secretarias" },
+  { id: "179021", nome: "Secretaria das Câmaras Cíveis Reunidas", grupo: "Secretarias" },
+  { id: "113973", nome: "Secretaria do Tribunal Pleno Jurisdicional", grupo: "Secretarias" },
+  { id: "109986", nome: "Secretaria da Vice-Presidência", grupo: "Secretarias" },
+  { id: "113753", nome: "Gab. Desa. Denise Castelo Bonfim", grupo: "Gabinetes" },
+  { id: "103027", nome: "Gab. Des. Elcio Sabo Mendes Júnior", grupo: "Gabinetes" },
+  { id: "113308", nome: "Gab. Des. Francisco Djalma da Silva", grupo: "Gabinetes" },
+  { id: "99771", nome: "Gab. Des. Júnior Alberto Ribeiro", grupo: "Gabinetes" },
+  { id: "102105", nome: "Gab. Des. Lois Carlos Arruda", grupo: "Gabinetes" },
+  { id: "102417", nome: "Gab. Des. Luís Vitório Camolez", grupo: "Gabinetes" },
+  { id: "114356", nome: "Gab. Des. Raimundo Nonato da Costa Maia", grupo: "Gabinetes" },
+  { id: "111830", nome: "Gab. Desa. Regina Célia Ferrari Longuini", grupo: "Gabinetes" },
+  { id: "100773", nome: "Gab. Des. Roberto Barros dos Santos", grupo: "Gabinetes" },
+  { id: "114136", nome: "Gab. Des. Samoel Martins Evangelista", grupo: "Gabinetes" },
+  { id: "101979", nome: "Gab. Desa. Waldirene Oliveira da Cruz Lima Cordeiro", grupo: "Gabinetes" },
+  { id: "61579", nome: "Plantão Judiciário", grupo: "Plantão" },
+  { id: "107684", nome: "Plantão - TJAC", grupo: "Plantão" },
 ];
-
-// Faixas testadas pela ferramenta "Descobrir órgãos".
-const FAIXAS_DESCOBERTA = [
-  [48850, 48900],
-  [52070, 52085],
-  [61570, 61590],
-];
+const ORDEM_GRUPOS = ["Órgãos julgadores", "Presidência e Vice", "Secretarias", "Gabinetes", "Plantão"];
 
 const MODELO_PADRAO =
   "Certifico que o(a) {tipo} proferido(a) nos autos nº {processo} ({orgao}) foi disponibilizado(a) " +
@@ -398,29 +401,20 @@ function setStatus(tipo, html) {
 
 /* ===================== Órgãos ===================== */
 
-function carregarOrgaos() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem("djen_orgaos") || "null");
-    if (Array.isArray(salvo) && salvo.length) return salvo;
-  } catch {}
-  return ORGAOS_PADRAO.slice();
-}
-let ORGAOS = carregarOrgaos();
-
-function salvarOrgaos() { localStorage.setItem("djen_orgaos", JSON.stringify(ORGAOS)); }
-
 function montarSelectOrgaos() {
   const sel = $("orgao");
   const atual = sel.value || localStorage.getItem("djen_ultimo_orgao") || "todos";
-  const ordenados = ORGAOS.slice().sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   sel.innerHTML =
     `<option value="todos">Todos os órgãos do 2º grau (${ORGAOS.length})</option>` +
-    ordenados.map((o) => `<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join("");
+    ORDEM_GRUPOS.map((g) => {
+      const itens = ORGAOS.filter((o) => o.grupo === g);
+      return `<option value="grupo:${esc(g)}">Todos – ${esc(g)} (${itens.length})</option>` +
+        `<optgroup label="${esc(g)}">` +
+        itens.map((o) => `<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join("") +
+        `</optgroup>`;
+    }).join("");
   sel.value = [...sel.options].some((o) => o.value === atual) ? atual : "todos";
 
-  $("orgaosList").innerHTML = ordenados
-    .map((o) => `<div><span>${esc(o.nome)}</span><code>${esc(o.id)}</code></div>`)
-    .join("");
 }
 
 /* ===================== Consulta à API ===================== */
@@ -513,6 +507,7 @@ async function consultar() {
   if (manual) alvos = [{ id: manual, nome: `Órgão ${manual}` }];
   else if (processo) alvos = [{ id: "", nome: "Todo o TJAC" }];
   else if (escolha === "todos") alvos = ORGAOS.slice();
+  else if (escolha.startsWith("grupo:")) alvos = ORGAOS.filter((o) => o.grupo === escolha.slice(6));
   else alvos = ORGAOS.filter((o) => o.id === escolha);
 
   localStorage.setItem("djen_ultimo_orgao", $("orgao").value);
@@ -601,13 +596,31 @@ function textoCertidao(it) {
   return modelo.replace(/\{(\w+)\}/g, (m, k) => (k in campos ? campos[k] : m));
 }
 
-function destacar(textoPuro) {
-  let html = esc(textoPuro);
+// Marca o termo procurado dentro de um trecho já escapado.
+function marcarBusca(html) {
   const termo = BUSCA_LOCAL.trim();
-  if (termo) {
-    html = html.replace(new RegExp(regexEscape(esc(termo)), "gi"), (m) => `<mark>${m}</mark>`);
+  if (!termo) return html;
+  return html.replace(new RegExp(regexEscape(esc(termo)), "gi"), (m) => `<mark>${m}</mark>`);
+}
+
+// Como na v1: destaca o nº do processo e o cerne da decisão
+// (o trecho entre o último " - " e " - Magistrado(a)").
+function destacar(textoPuro, tipo) {
+  let t = textoPuro.trimStart();
+  if (tipo && t.toUpperCase().startsWith(tipo.toUpperCase())) t = t.slice(tipo.length).trimStart();
+  const proc = (h) => h.replace(/N[º°o]?\s?(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})/g, '<span class="num">Nº $1</span>');
+  const fmt = (x) => proc(marcarBusca(esc(x)));
+
+  const magIdx = t.lastIndexOf(" - Magistrado(a)");
+  if (magIdx > -1) {
+    const antes = t.slice(0, magIdx);
+    const depois = t.slice(magIdx);
+    const partes = antes.split(" - ");
+    const cerne = partes.pop();
+    const cab = partes.join(" - ");
+    return `<span class="cab">${fmt(cab)} - </span><span class="cerne">${fmt(cerne.trim())}</span><span class="cab">${fmt(depois)}</span>`;
   }
-  return html;
+  return fmt(t);
 }
 
 function filtrados() {
@@ -650,28 +663,25 @@ function render() {
 
   const porOrigem = {};
   RESULTADOS.forEach((it) => { const o = origem(it); porOrigem[o] = (porOrigem[o] || 0) + 1; });
-  const chipsOrigem = Object.entries(porOrigem).sort((a, b) => b[1] - a[1]).map(([o, n]) =>
-    `<span class="chip ${FILTRO_ORIGEM === o ? "on" : ""}" data-origem="${esc(o)}">${esc(o)}<span class="n">${n}</span></span>`
-  ).join("");
 
   const vis = filtrados();
   resumo.innerHTML = `
     <div class="toolbar">
-      <input type="search" id="buscaLocal" placeholder="Procurar nos resultados (texto, parte, processo...)" value="${esc(BUSCA_LOCAL)}" style="flex:1" />
+      <input type="search" id="buscaLocal" placeholder="Procurar nos resultados..." value="${esc(BUSCA_LOCAL)}" style="flex:1" />
       <span class="seg"><button type="button" data-modo="cards" class="${MODO === "cards" ? "on" : ""}">Detalhado</button><button type="button" data-modo="lista" class="${MODO === "lista" ? "on" : ""}">Lista</button></span>
-      <button type="button" id="btnCopiarLista">Copiar lista de processos</button>
-      <button type="button" id="btnCsv">Exportar planilha (CSV)</button>
-      <button type="button" id="btnImprimir">Imprimir</button>
+      <button type="button" id="btnCopiarLista">Copiar lista</button>
+      <button type="button" id="btnCsv">Planilha</button>
+      <select id="filtroOrigem" title="Origem">
+        <option value="">SAJ e eproc</option>
+        ${Object.keys(porOrigem).sort().map((o) => `<option value="${esc(o)}" ${FILTRO_ORIGEM === o ? "selected" : ""}>Só ${esc(o)} (${porOrigem[o]})</option>`).join("")}
+      </select>
     </div>
     <div class="chips">
-      <span class="chip ${FILTRO_TIPO ? "" : "on"}" data-tipo="">Todos<span class="n">${RESULTADOS.length}</span></span>
+      <span class="chip ${FILTRO_TIPO ? "" : "on"}" data-tipo="">Todos<span class="n">${FILTRO_TIPO || FILTRO_ORIGEM || BUSCA_LOCAL ? vis.length + "/" : ""}${RESULTADOS.length}</span></span>
       ${chips}
     </div>
-    <div class="chips">
-      <span class="chip ${FILTRO_ORIGEM ? "" : "on"}" data-origem="">Qualquer origem</span>
-      ${chipsOrigem}
-    </div>
-    <div class="summary"><span class="big">${vis.length} de ${RESULTADOS.length} publicação(ões)</span></div>
+
+
   `;
 
   if (MODO === "lista") { lista.innerHTML = listaHtml(vis); ligarToolbar(); return; }
@@ -701,7 +711,7 @@ function ligarToolbar() {
   });
   $("btnCsv").onclick = exportarCsv;
   $("btnCopiarLista").onclick = () => copiar(textoLista(""));
-  $("btnImprimir").onclick = () => { document.querySelectorAll(".texto").forEach((t) => t.classList.add("open")); window.print(); };
+  $("filtroOrigem").onchange = (e) => { FILTRO_ORIGEM = e.target.value; render(); };
 }
 
 // Modo lista: processos agrupados pelo tipo de documento.
@@ -743,32 +753,23 @@ function cardHtml(it) {
   const disp = it.data_disponibilizacao || it.datadisponibilizacao;
   const cancelado = it.motivo_cancelamento || (it.ativo === false);
   const certUrl = it.hash ? `${API}/${encodeURIComponent(it.hash)}/certidao` : "";
-  const partes = nomesPartes(it);
-  const advs = nomesAdvogados(it);
+  const tipo = it.tipoDocumento || it.tipoComunicacao || "Sem tipo";
+  const o = origem(it);
   return `
   <article class="item ${cancelado ? "cancel" : ""}">
     <div class="item-head">
+      <span class="tipo">${esc(tipo)}</span>
       <span class="proc">${esc(itemProcesso(it))}</span>
-      <span class="tag">${esc(it.tipoDocumento || it.tipoComunicacao || "Sem tipo")}</span>
-      <span class="tag ${origemClasse(origem(it))}">${esc(origem(it))}</span>
+      ${o !== "Não identificado" ? `<span class="orig ${origemClasse(o)}">${esc(o)}</span>` : ""}
       ${cancelado ? `<span class="tag red">Cancelada${it.motivo_cancelamento ? ": " + esc(it.motivo_cancelamento) : ""}</span>` : ""}
+      <span class="data" title="Publicação estimada: ${br(proximoDiaUtil(disp))} (próximo dia útil, sem contar feriados)">${br(disp)}</span>
     </div>
-    <div class="meta">
-      <span>Disponibilização: <b>${br(disp)}</b></span>
-      <span>Publicação: <b>${br(proximoDiaUtil(disp))}</b> <span title="Próximo dia útil, sem contar feriados">(*)</span></span>
-      ${it.nomeClasse ? `<span>Classe: <b>${esc(it.nomeClasse)}</b></span>` : ""}
-      <span>Órgão: <b>${esc(it._orgaoNome)}</b></span>
-      ${it.numeroComunicacao ? `<span>Comunicação nº <b>${esc(it.numeroComunicacao)}</b></span>` : ""}
-    </div>
-    ${partes ? `<div class="parts">Destinatários: <b>${esc(partes)}</b></div>` : ""}
-    ${advs ? `<div class="parts">Advogados: <b>${esc(advs)}</b></div>` : ""}
-    <div class="texto ${it._textoPuro.length > 400 ? "longo" : "open"}" id="tx-${idx}">${destacar(it._textoPuro)}</div>
+    <div class="texto">${destacar(it._textoPuro, tipo)}</div>
     <div class="actions">
-      ${it._textoPuro.length > 400 ? `<button type="button" data-acao="abrir" data-i="${idx}">Ver texto completo</button>` : ""}
-      <button type="button" data-acao="copiarCert" data-i="${idx}">Copiar texto de certidão</button>
-      <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº do processo</button>
-      ${certUrl ? `<a class="cert" href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão DJEN (PDF)</a>` : ""}
-      ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Abrir documento</a>` : ""}
+      <button type="button" data-acao="copiarCert" data-i="${idx}">Copiar certidão</button>
+      ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão PDF</a>` : ""}
+      ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Documento</a>` : ""}
+      <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº</button>
     </div>
   </article>`;
 }
@@ -791,47 +792,6 @@ function exportarCsv() {
   a.download = `djen_tjac_${q.ini || ""}_${q.fim || ""}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
-}
-
-/* ===================== Descoberta de órgãos ===================== */
-
-async function descobrirOrgaos() {
-  const btn = $("btnDescobrir");
-  btn.disabled = true;
-  const conhecidos = new Map(ORGAOS.map((o) => [o.id, o]));
-  const ini = hojeISO(60), fim = hojeISO(0);
-  const codigos = [];
-  FAIXAS_DESCOBERTA.forEach(([a, b]) => { for (let c = a; c <= b; c++) codigos.push(String(c)); });
-  let novos = 0;
-  try {
-    for (let i = 0; i < codigos.length; i++) {
-      const id = codigos[i];
-      btn.textContent = `Testando ${i + 1}/${codigos.length}...`;
-      try {
-        const json = await buscarPagina({
-          siglaTribunal: TRIBUNAL, orgaoId: id, itensPorPagina: 5, pagina: 1,
-          dataDisponibilizacaoInicio: ini, dataDisponibilizacaoFim: fim,
-        }, 2);
-        const it = json?.items?.[0];
-        if (it?.nomeOrgao) {
-          if (!conhecidos.has(id)) novos++;
-          conhecidos.set(id, { id, nome: it.nomeOrgao });
-        }
-      } catch (e) {
-        if (/403/.test(e.message)) throw e;
-      }
-      await sleep(PAUSA_MS);
-    }
-    ORGAOS = [...conhecidos.values()];
-    salvarOrgaos();
-    montarSelectOrgaos();
-    toast(`${novos} órgão(s) novo(s) encontrado(s)`);
-  } catch (e) {
-    setStatus("err", esc(e.message));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Descobrir órgãos";
-  }
 }
 
 /* ===================== Inicialização ===================== */
@@ -857,9 +817,6 @@ function init() {
   });
   $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert", $("modeloCert").value));
   $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert"); };
-  $("btnDescobrir").onclick = descobrirOrgaos;
-  $("btnExportOrgaos").onclick = () => copiar(JSON.stringify(ORGAOS, null, 2));
-  $("btnResetOrgaos").onclick = () => { localStorage.removeItem("djen_orgaos"); ORGAOS = ORGAOS_PADRAO.slice(); montarSelectOrgaos(); toast("Lista padrão restaurada"); };
 
   // Ações dos cards (delegação de eventos).
   $("lista").addEventListener("click", (e) => {
