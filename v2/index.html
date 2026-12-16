@@ -939,6 +939,7 @@ function listaHtml(vis) {
         <td class="dt" title="Início do prazo (1º dia útil após a publicação)">${br(proximoDiaUtil(pub))}</td>
         <td class="acoes">
           <button type="button" data-acao="copiarCert" data-i="${idx}">Certidão</button>
+          ${it.hash ? `<a href="${esc(`${API}/${encodeURIComponent(it.hash)}/certidao`)}" target="_blank" rel="noopener" title="Publicação no DJEN">Link</a>` : ""}
           <button type="button" data-acao="prazo" data-i="${idx}">Prazo</button>
           ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Doc.</a>` : ""}
         </td>
@@ -982,7 +983,7 @@ function cardHtml(it) {
     <div class="texto">${destacar(it._textoPuro, tipo)}</div>
     <div class="actions">
       <button type="button" data-acao="copiarCert" data-i="${idx}">Copiar certidão</button>
-      ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão PDF</a>` : ""}
+      ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener" title="Publicação no DJEN">Link</a>` : ""}
       ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Documento</a>` : ""}
       <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº</button>
       <button type="button" data-acao="prazo" data-i="${idx}">Sugerir prazo</button>
