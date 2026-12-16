@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#1b5e3b" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <title>Buscador DJEN – TJAC 2º Grau (v2)</title>
 <style>
   :root {
@@ -216,6 +219,97 @@
   .x-unused { font-size: 13px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; margin-top: 6px; }
   .x-unused div { display: flex; justify-content: space-between; gap: 8px; }
   .x-unused code { color: var(--muted); }
+
+  /* ===================== Tema Material 3 – cores TJAC (verde e dourado) ===================== */
+  :root {
+    --md-primary: #1b5e3b;          /* verde TJAC */
+    --md-on-primary: #ffffff;
+    --md-primary-container: #c8ecd3;
+    --md-on-primary-container: #002111;
+    --md-secondary: #8a6d1f;        /* dourado */
+    --md-secondary-container: #fbe7b5;
+    --md-on-secondary-container: #281900;
+    --md-surface: #f7faf6;
+    --md-surface-container-low: #f1f5f0;
+    --md-surface-container: #ebefea;
+    --md-surface-container-high: #e5e9e4;
+    --md-on-surface: #181d19;
+    --md-on-surface-variant: #414942;
+    --md-outline: #717971;
+    --md-outline-variant: #c1c9c0;
+    --bg: var(--md-surface);
+    --card: #ffffff;
+    --ink: var(--md-on-surface);
+    --muted: var(--md-on-surface-variant);
+    --line: var(--md-outline-variant);
+    --brand: var(--md-primary);
+    --brand-soft: var(--md-primary-container);
+    --ok: #146c2e; --ok-soft: #d7f5dc;
+    --warn: #7a5900; --warn-soft: #ffefc6;
+    --err: #ba1a1a; --err-soft: #ffdad6;
+    --mark: #ffe08a;
+    --radius: 16px;
+    --elev1: 0 1px 2px rgba(0,0,0,.08), 0 1px 3px 1px rgba(0,0,0,.05);
+    --elev2: 0 1px 2px rgba(0,0,0,.10), 0 2px 6px 2px rgba(0,0,0,.06);
+  }
+  body { font-family: Roboto, "Segoe UI", system-ui, sans-serif; background: var(--md-surface); letter-spacing: .01em; }
+  header {
+    background: var(--md-primary); color: var(--md-on-primary);
+    padding: 16px 28px; border-bottom: 4px solid #c9a227;
+  }
+  header h1 { font-size: 22px; font-weight: 500; }
+  header .ver { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 500; }
+  .panel { border: 0; background: var(--md-surface-container-low); border-radius: 24px; box-shadow: none; }
+  aside.panel { padding: 20px; }
+  h2 { font-size: 16px; font-weight: 500; }
+  label { font-weight: 500; color: var(--md-on-surface-variant); font-size: 12px; letter-spacing: .03em; }
+  input, select, textarea {
+    border: 1px solid var(--md-outline); border-radius: 4px; background: transparent; padding: 10px 12px;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--md-primary); outline-offset: -2px; border-color: transparent; }
+  button { border-radius: 20px; border: 1px solid var(--md-outline); padding: 8px 16px; font-weight: 500; background: transparent; color: var(--md-primary); }
+  button:hover { background: rgba(27,94,59,.08); border-color: var(--md-outline); }
+  button.primary { border-radius: 20px; background: var(--md-primary); color: var(--md-on-primary); border: 0; padding: 12px; box-shadow: var(--elev1); }
+  button.primary:hover { filter: none; box-shadow: var(--elev2); background: #1f6b44; }
+  #btnCalc { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border: 0; }
+  #btnCalc:hover { background: #f5dc9c; }
+  .quick button { border-radius: 8px; padding: 4px 10px; color: var(--md-on-surface-variant); }
+  details { border-top-color: var(--md-outline-variant); }
+  summary { color: var(--md-primary); font-weight: 500; }
+  .status { border-radius: 12px; }
+  .status.ok { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .toolbar input { border-radius: 28px; background: var(--md-surface-container-high); border: 0; padding: 10px 18px; }
+  .toolbar select { border-radius: 8px; }
+  .seg { border: 1px solid var(--md-outline); border-radius: 20px; }
+  .seg button { border: 0; border-radius: 0; color: var(--md-on-surface); }
+  .seg button.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .chip { border-radius: 8px; border-color: var(--md-outline); color: var(--md-on-surface-variant); background: transparent; padding: 5px 12px; font-weight: 500; }
+  .chip.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+  .item { border: 0; border-radius: 16px; box-shadow: var(--elev1); padding: 16px 20px 12px; }
+  .item:hover { box-shadow: var(--elev2); }
+  .item.cancel { background: #fff8f7; }
+  .tipo { color: var(--md-primary); font-weight: 600; }
+  .orig.saj { color: #7b4f9e; } .orig.eproc { color: #00696d; }
+  .texto .cerne { background: #fff1c2; }
+  .actions { border-top: 1px solid var(--md-outline-variant); }
+  .actions a, .actions button { color: var(--md-primary); font-weight: 500; border-radius: 20px; padding: 2px 0; }
+  .actions button:hover { background: none; }
+  .group-title { color: var(--md-on-surface); font-weight: 500; border-bottom-color: var(--md-outline-variant); }
+  .lista-grupo { border: 0; border-radius: 16px; box-shadow: var(--elev1); padding: 16px 20px; }
+  .lista-grupo h3 { font-weight: 500; }
+  .lista-grupo h3 button { border-radius: 8px; }
+  .lista-grupo td { border-top-color: var(--md-outline-variant); }
+  .lista-grupo tr:hover td { background: var(--md-surface-container-low); }
+  .lista-grupo td.acoes button, .lista-grupo td.acoes a { color: var(--md-primary); font-weight: 500; }
+  .lista-grupo td.acoes button:hover { background: none; }
+  dialog#calc { border-radius: 28px; background: var(--md-surface-container-low); padding: 24px; }
+  .calc-head h2 { font-size: 22px; font-weight: 400; }
+  .calc-head button { border: 0; }
+  .sug { background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 12px; }
+  .sug b { color: var(--md-on-primary-container); }
+  .calc-res .fim { color: var(--md-primary); font-weight: 500; }
+  .toast { border-radius: 4px; background: #2d322e; }
+  .credit a, .credit strong { color: var(--md-on-surface); }
 </style>
 </head>
 <body>
@@ -939,6 +1033,7 @@ function listaHtml(vis) {
         <td class="dt" title="Início do prazo (1º dia útil após a publicação)">${br(proximoDiaUtil(pub))}</td>
         <td class="acoes">
           <button type="button" data-acao="copiarCert" data-i="${idx}">Certidão</button>
+          ${it.hash ? `<a href="${esc(`${API}/${encodeURIComponent(it.hash)}/certidao`)}" target="_blank" rel="noopener" title="Publicação no DJEN">Link</a>` : ""}
           <button type="button" data-acao="prazo" data-i="${idx}">Prazo</button>
           ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Doc.</a>` : ""}
         </td>
@@ -982,7 +1077,7 @@ function cardHtml(it) {
     <div class="texto">${destacar(it._textoPuro, tipo)}</div>
     <div class="actions">
       <button type="button" data-acao="copiarCert" data-i="${idx}">Copiar certidão</button>
-      ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão PDF</a>` : ""}
+      ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener" title="Publicação no DJEN">Link</a>` : ""}
       ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Documento</a>` : ""}
       <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº</button>
       <button type="button" data-acao="prazo" data-i="${idx}">Sugerir prazo</button>
