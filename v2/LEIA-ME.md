@@ -16,3 +16,12 @@ Versão de teste, ao lado da página atual (`../index.html`). Abra `v2/index.htm
 ## Observações
 - A API do DJEN só responde a conexões do Brasil.
 - Os filtros por parte, advogado e OAB dependem da API; se algum não funcionar, avise.
+
+## Certidão e calculadora de prazos
+- **Copiar certidão** usa o modelo da Secretaria: "DIVULGADO DESPACHO" / "DIVULGADA DECISÃO..." e "desta data" ou "em dd/mm/aaaa" quando a disponibilização foi em dia anterior. O modelo pode ser editado em Ferramentas.
+- **Calculadora de prazos** (botão na lateral ou "Calcular prazo" em cada publicação):
+  - Publicação = 1º dia útil após a disponibilização; prazo começa no 1º dia útil seguinte (Lei 11.419/2006, art. 4º, §§ 3º e 4º).
+  - Cível: dias úteis (CPC, art. 219), exclui o dia do começo e inclui o do vencimento (art. 224), prazos suspensos de 20/12 a 20/01 (art. 220).
+  - Penal: dias corridos (CPP, art. 798), sem contar o recesso de 20/12 a 06/01; vencimento em dia sem expediente prorroga para o próximo dia útil.
+  - Prazo em dobro opcional (CPC, arts. 180, 183 e 186).
+  - Feriados: Portaria PRESI TJAC nº 6569/2025 (2026), só os que valem para Rio Branco/2º grau. 2027 está provisório até a portaria sair. Dá pra incluir outros dias sem prazo em Ferramentas.

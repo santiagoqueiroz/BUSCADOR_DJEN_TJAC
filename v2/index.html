@@ -181,6 +181,21 @@
   .lista-grupo td.dt { width: 100px; }
   .lista-grupo td.lk { width: 60px; text-align: right; }
   @media print { header, aside, .toolbar, .chips, .actions, .lista-grupo h3 button { display: none !important; } main { display: block; } }
+  dialog#calc { border: 0; border-radius: 12px; padding: 20px 22px; width: min(640px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog#calc::backdrop { background: rgba(20,30,45,.45); }
+  .calc-head { display: flex; justify-content: space-between; align-items: center; }
+  .calc-head h2 { margin: 0; font-size: 17px; }
+  .calc-head button { border: 0; font-size: 16px; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label.chk { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--ink); margin-top: 10px; }
+  label.chk input { width: auto; }
+  .calc-res { margin-top: 16px; }
+  .calc-res .linha { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .calc-res .linha b { font-variant-numeric: tabular-nums; }
+  .calc-res .fim { font-size: 17px; color: var(--ok); }
+  .calc-res details { border: 0; margin-top: 10px; padding: 0; }
+  .calc-res ol { font-size: 13px; color: var(--muted); padding-left: 20px; max-height: 220px; overflow: auto; }
+  .calc-res .aviso { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px;
@@ -243,16 +258,21 @@
     </details>
 
     <button class="primary" id="btnBuscar" type="button">Consultar</button>
+    <button type="button" id="btnCalc" style="width:100%;margin-top:8px">Calculadora de prazos</button>
 
     <details>
       <summary>Ferramentas</summary>
       <label for="modeloCert">Modelo do texto de certidão</label>
       <textarea id="modeloCert"></textarea>
       <div class="hint">
-        Campos: {tipo}, {processo}, {orgao}, {disponibilizacao}, {publicacao}, {comunicacao}, {link}.
+        Campos: {TITULO} (ex.: DIVULGADO DESPACHO), {quando} ("desta data" ou "em dd/mm/aaaa"), {tipo}, {processo}, {orgao}, {disponibilizacao}, {publicacao}, {comunicacao}, {link}.
         Fica salvo neste navegador.
       </div>
       <div class="quick"><button type="button" id="btnModeloPadrao">Restaurar padrão</button></div>
+
+      <label for="feriadosExtra" style="margin-top:16px">Outros dias sem prazo</label>
+      <textarea id="feriadosExtra" placeholder="20/03/2027 Indisponibilidade do eproc"></textarea>
+      <div class="hint">Um por linha (data e motivo). Entram no cálculo da publicação e dos prazos. Fica salvo neste navegador.</div>
 
     </details>
 
@@ -274,6 +294,36 @@
     </div>
   </section>
 </main>
+
+<dialog id="calc">
+  <form method="dialog" class="calc-head"><h2>Calculadora de prazos</h2><button aria-label="Fechar">✕</button></form>
+  <div class="calc-grid">
+    <div>
+      <label for="cDisp">Data de disponibilização no DJEN</label>
+      <input type="date" id="cDisp" />
+    </div>
+    <div>
+      <label for="cDias">Prazo (dias)</label>
+      <input type="number" id="cDias" min="1" value="15" />
+    </div>
+    <div>
+      <label for="cTipo">Contagem</label>
+      <select id="cTipo">
+        <option value="civel">Cível – dias úteis (CPC, art. 219)</option>
+        <option value="penal">Penal – dias corridos (CPP, art. 798)</option>
+      </select>
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <label class="chk"><input type="checkbox" id="cDobro" /> Em dobro (Fazenda Pública, MP, Defensoria)</label>
+    </div>
+  </div>
+  <div class="quick" id="cAtalhos">
+    <button type="button" data-d="5">5 dias</button><button type="button" data-d="10">10</button>
+    <button type="button" data-d="15">15</button><button type="button" data-d="30">30</button>
+  </div>
+  <div id="cRes"></div>
+</dialog>
 
 <div class="toast" id="toast"></div>
 
@@ -326,11 +376,104 @@ const ORGAOS = [
 const ORDEM_GRUPOS = ["Órgãos julgadores", "Presidência e Vice", "Secretarias", "Gabinetes", "Plantão"];
 
 const MODELO_PADRAO =
-  "Certifico que o(a) {tipo} proferido(a) nos autos nº {processo} ({orgao}) foi disponibilizado(a) " +
-  "no Diário de Justiça Eletrônico Nacional – DJEN em {disponibilizacao}, considerando-se publicado(a) " +
-  "em {publicacao}. Comunicação nº {comunicacao}.";
+  "{TITULO}\n\n" +
+  "Diário da Justiça Eletrônico Nacional - DJEN, {quando}, considerando-se como data da publicação, " +
+  "o primeiro dia útil seguinte ao da disponibilização da informação. A contagem do prazo terá início " +
+  "no primeiro dia útil que seguir ao da publicação. Link da publicação: https://comunica.pje.jus.br.";
 
-/* ===================== Utilidades ===================== */
+/* ===================== Calendário forense (TJAC, 2º grau – Rio Branco) ===================== */
+
+// Dias sem expediente que valem para o 2º grau: feriados nacionais, estaduais, regimentais,
+// pontos facultativos estaduais e o aniversário de Rio Branco.
+// 2026: Portaria PRESI TJAC nº 6569/2025. 2027: provisório (datas fixas e móveis previstas) até sair a portaria.
+const FERIADOS = {
+  "2026-01-01": "Confraternização Universal",
+  "2026-01-22": "Dia do Católico (transferido de 20/01)",
+  "2026-01-23": "Dia do Evangélico",
+  "2026-02-16": "Carnaval",
+  "2026-02-17": "Carnaval",
+  "2026-02-18": "Quarta-feira de Cinzas",
+  "2026-04-02": "Quinta-feira Santa",
+  "2026-04-03": "Sexta-feira da Paixão",
+  "2026-04-21": "Tiradentes",
+  "2026-05-01": "Dia do Trabalho",
+  "2026-06-04": "Corpus Christi (ponto facultativo)",
+  "2026-06-15": "Aniversário do Estado do Acre",
+  "2026-08-06": "Início da Revolução Acreana (ponto facultativo)",
+  "2026-08-11": "Dia do Advogado",
+  "2026-09-07": "Independência do Brasil",
+  "2026-10-12": "Nossa Senhora Aparecida",
+  "2026-10-30": "Dia do Servidor Público (transferido de 28/10)",
+  "2026-11-02": "Finados",
+  "2026-11-19": "Tratado de Petrópolis (transferido de 17/11)",
+  "2026-11-20": "Dia da Consciência Negra",
+  "2026-12-08": "Dia da Justiça",
+  "2026-12-24": "Véspera de Natal (ponto facultativo)",
+  "2026-12-25": "Natal",
+  "2026-12-28": "Aniversário de Rio Branco",
+  "2026-12-31": "Véspera de Ano Novo (ponto facultativo)",
+  // 2027 – provisório
+  "2027-01-01": "Confraternização Universal",
+  "2027-01-20": "Dia do Católico (provisório)",
+  "2027-02-08": "Carnaval (provisório)",
+  "2027-02-09": "Carnaval (provisório)",
+  "2027-02-10": "Quarta-feira de Cinzas (provisório)",
+  "2027-03-08": "Dia Internacional da Mulher (provisório)",
+  "2027-03-25": "Quinta-feira Santa (provisório)",
+  "2027-03-26": "Sexta-feira da Paixão",
+  "2027-04-21": "Tiradentes",
+  "2027-05-27": "Corpus Christi (provisório)",
+  "2027-06-15": "Aniversário do Estado do Acre (provisório)",
+  "2027-08-06": "Início da Revolução Acreana (provisório)",
+  "2027-08-11": "Dia do Advogado (provisório)",
+  "2027-09-07": "Independência do Brasil",
+  "2027-10-12": "Nossa Senhora Aparecida",
+  "2027-10-28": "Dia do Servidor Público (provisório)",
+  "2027-11-02": "Finados",
+  "2027-11-15": "Proclamação da República",
+  "2027-11-17": "Tratado de Petrópolis (provisório)",
+  "2027-12-08": "Dia da Justiça (provisório)",
+  "2027-12-24": "Véspera de Natal (provisório)",
+  "2027-12-28": "Aniversário de Rio Branco (provisório)",
+  "2027-12-31": "Véspera de Ano Novo (provisório)",
+};
+
+function feriadosExtras() {
+  // Linhas "AAAA-MM-DD descrição" ou "DD/MM/AAAA descrição" digitadas pelo usuário (ex.: indisponibilidade do sistema).
+  const out = {};
+  (localStorage.getItem("djen_feriados_extra") || "").split(/\n/).forEach((l) => {
+    const m = l.trim().match(/^(\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})\s*(.*)$/);
+    if (!m) return;
+    const iso = m[1].includes("/") ? m[1].split("/").reverse().join("-") : m[1];
+    out[iso] = m[2] || "Suspensão informada pelo usuário";
+  });
+  return out;
+}
+
+function addDias(iso, n) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const dt = new Date(a, m - 1, d + n);
+  return isoLocal(dt);
+}
+function diaSemana(iso) { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d).getDay(); }
+const NOMES_DIA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function mmdd(iso) { return iso.slice(5); }
+// Recesso forense (sem expediente): 20/12 a 06/01.
+function noRecesso(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-06"; }
+// Suspensão dos prazos cíveis (CPC, art. 220): 20/12 a 20/01.
+function naSuspensaoCivel(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-20"; }
+
+// Motivo pelo qual o dia não é útil (ou "" se for útil).
+function motivoNaoUtil(iso, extras) {
+  const ds = diaSemana(iso);
+  if (ds === 0 || ds === 6) return NOMES_DIA[ds];
+  if (FERIADOS[iso]) return FERIADOS[iso];
+  if (extras && extras[iso]) return extras[iso];
+  if (noRecesso(iso)) return "recesso forense (20/12 a 06/01)";
+  return "";
+}
+
+/* ===================== Utilidades/* ===================== Utilidades ===================== */
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -348,14 +491,13 @@ function br(iso) {
   const [a, m, d] = String(iso).slice(0, 10).split("-");
   return `${d}/${m}/${a}`;
 }
-// DJEN: considera-se publicado no primeiro dia útil seguinte à disponibilização.
-// Aqui só pulamos sábado e domingo; feriados e suspensões precisam ser conferidos.
+// DJEN: considera-se publicado no primeiro dia útil seguinte à disponibilização (Lei 11.419/2006, art. 4º, § 3º).
 function proximoDiaUtil(iso) {
   if (!iso) return "";
-  const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
-  const dt = new Date(a, m - 1, d);
-  do { dt.setDate(dt.getDate() + 1); } while (dt.getDay() === 0 || dt.getDay() === 6);
-  return isoLocal(dt);
+  const extras = feriadosExtras();
+  let d = iso.slice(0, 10);
+  do { d = addDias(d, 1); } while (motivoNaoUtil(d, extras));
+  return d;
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -581,11 +723,21 @@ function origemClasse(o) { return { SAJ: "saj", eproc: "eproc", PJe: "pje" }[o] 
 
 function itemProcesso(it) { return it.numeroprocessocommascara || mascaraCNJ(it.numero_processo); }
 
+// Despacho/Acórdão -> DIVULGADO; Decisão/Sentença/Intimação/Ementa... -> DIVULGADA.
+function tituloCertidao(tipo) {
+  const t = String(tipo || "ATO").trim().toUpperCase();
+  const fem = /^(DECIS|SENTEN|INTIMA|EMENTA|PAUTA|CERTID|CITA|NOTIFICA|ATA|PORTARIA|RESOLU)/.test(semAcento(t).toUpperCase());
+  return `DIVULGAD${fem ? "A" : "O"} ${t}`;
+}
+
 function textoCertidao(it) {
   const modelo = $("modeloCert").value || MODELO_PADRAO;
-  const disp = it.data_disponibilizacao || it.datadisponibilizacao;
+  const disp = (it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10);
+  const tipo = it.tipoDocumento || it.tipoComunicacao || "ato";
   const campos = {
-    tipo: it.tipoDocumento || it.tipoComunicacao || "ato",
+    TITULO: tituloCertidao(tipo),
+    quando: disp && disp < hojeISO() ? `em ${br(disp)}` : "desta data",
+    tipo,
     processo: itemProcesso(it),
     orgao: it._orgaoNome || "",
     disponibilizacao: br(disp),
@@ -596,15 +748,6 @@ function textoCertidao(it) {
   return modelo.replace(/\{(\w+)\}/g, (m, k) => (k in campos ? campos[k] : m));
 }
 
-// Marca o termo procurado dentro de um trecho já escapado.
-function marcarBusca(html) {
-  const termo = BUSCA_LOCAL.trim();
-  if (!termo) return html;
-  return html.replace(new RegExp(regexEscape(esc(termo)), "gi"), (m) => `<mark>${m}</mark>`);
-}
-
-// Como na v1: destaca o nº do processo e o cerne da decisão
-// (o trecho entre o último " - " e " - Magistrado(a)").
 function destacar(textoPuro, tipo) {
   let t = textoPuro.trimStart();
   if (tipo && t.toUpperCase().startsWith(tipo.toUpperCase())) t = t.slice(tipo.length).trimStart();
@@ -762,7 +905,7 @@ function cardHtml(it) {
       <span class="proc">${esc(itemProcesso(it))}</span>
       ${o !== "Não identificado" ? `<span class="orig ${origemClasse(o)}">${esc(o)}</span>` : ""}
       ${cancelado ? `<span class="tag red">Cancelada${it.motivo_cancelamento ? ": " + esc(it.motivo_cancelamento) : ""}</span>` : ""}
-      <span class="data" title="Publicação estimada: ${br(proximoDiaUtil(disp))} (próximo dia útil, sem contar feriados)">${br(disp)}</span>
+      <span class="data" title="Disponibilização. Publicação: ${br(proximoDiaUtil(disp))}">${br(disp)}</span>
     </div>
     <div class="texto">${destacar(it._textoPuro, tipo)}</div>
     <div class="actions">
@@ -770,12 +913,13 @@ function cardHtml(it) {
       ${certUrl ? `<a href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão PDF</a>` : ""}
       ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Documento</a>` : ""}
       <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº</button>
+      <button type="button" data-acao="prazo" data-i="${idx}">Calcular prazo</button>
     </div>
   </article>`;
 }
 
 function exportarCsv() {
-  const cols = ["Processo", "Origem", "Órgão", "Tipo", "Classe", "Disponibilização", "Publicação (estimada)", "Comunicação", "Destinatários", "Advogados", "Link", "Certidão", "Texto"];
+  const cols = ["Processo", "Origem", "Órgão", "Tipo", "Classe", "Disponibilização", "Publicação", "Comunicação", "Destinatários", "Advogados", "Link", "Certidão", "Texto"];
   const linhas = filtrados().map((it) => {
     const disp = it.data_disponibilizacao || it.datadisponibilizacao;
     return [
@@ -794,12 +938,81 @@ function exportarCsv() {
   URL.revokeObjectURL(a.href);
 }
 
+/* ===================== Calculadora de prazos ===================== */
+
+function calcularPrazo(disp, dias, tipo) {
+  const extras = feriadosExtras();
+  const pub = proximoDiaUtil(disp);
+  const passos = [];
+  let d = pub, contados = 0, inicio = "", fim = "";
+  let guarda = 0;
+  if (tipo === "civel") {
+    // Dias úteis; exclui o dia da publicação; prazos suspensos de 20/12 a 20/01 (CPC, art. 220).
+    while (contados < dias && guarda++ < 2000) {
+      d = addDias(d, 1);
+      const mot = motivoNaoUtil(d, extras) || (naSuspensaoCivel(d) ? "prazos suspensos (CPC, art. 220)" : "");
+      if (mot) { passos.push(`${br(d)} – não conta: ${mot}`); continue; }
+      contados++;
+      if (!inicio) inicio = d;
+      passos.push(`${br(d)} – dia ${contados}`);
+    }
+    fim = d;
+  } else {
+    // Dias corridos; começa no primeiro dia útil após a publicação (CPP, art. 798, § 1º; Súmula 310/STF);
+    // não corre no recesso; se terminar em dia sem expediente, prorroga para o próximo dia útil (art. 798, § 3º).
+    d = proximoDiaUtil(pub);
+    inicio = d;
+    while (guarda++ < 2000) {
+      if (noRecesso(d)) { passos.push(`${br(d)} – não conta: recesso forense`); d = addDias(d, 1); continue; }
+      contados++;
+      passos.push(`${br(d)} – dia ${contados}${motivoNaoUtil(d, extras) ? ` (${motivoNaoUtil(d, extras)})` : ""}`);
+      if (contados === dias) break;
+      d = addDias(d, 1);
+    }
+    fim = d;
+    while (motivoNaoUtil(fim, extras)) {
+      passos.push(`${br(fim)} – vencimento em dia sem expediente (${motivoNaoUtil(fim, extras)}), prorroga`);
+      fim = addDias(fim, 1);
+    }
+  }
+  return { pub, inicio, fim, passos };
+}
+
+function rodarCalc() {
+  const disp = $("cDisp").value;
+  let dias = parseInt($("cDias").value, 10);
+  const res = $("cRes");
+  if (!disp || !dias || dias < 1) { res.innerHTML = ""; return; }
+  if ($("cDobro").checked) dias *= 2;
+  const tipo = $("cTipo").value;
+  const r = calcularPrazo(disp, dias, tipo);
+  const anoProv = [disp, r.fim].some((x) => x.startsWith("2027") || x > "2027");
+  res.innerHTML = `<div class="calc-res">
+    <div class="linha"><span>Disponibilização</span><b>${br(disp)} (${NOMES_DIA[diaSemana(disp)]})</b></div>
+    <div class="linha"><span>Publicação</span><b>${br(r.pub)} (${NOMES_DIA[diaSemana(r.pub)]})</b></div>
+    <div class="linha"><span>Início da contagem</span><b>${br(r.inicio)} (${NOMES_DIA[diaSemana(r.inicio)]})</b></div>
+    <div class="linha fim"><span>Prazo final (${dias} dias ${tipo === "civel" ? "úteis" : "corridos"})</span><b>${br(r.fim)} (${NOMES_DIA[diaSemana(r.fim)]})</b></div>
+    <div class="quick" style="margin-top:10px"><button type="button" id="cCopiar">Copiar resultado</button></div>
+    <details><summary>Ver dia a dia</summary><ol style="list-style:none;padding-left:0">${r.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol></details>
+    <div class="aviso">Considera os feriados do 2º grau (Rio Branco) da portaria do TJAC de 2026${anoProv ? ", as datas de 2027 ainda provisórias" : ""}, o recesso de 20/12 a 06/01 e os dias que você incluir em Ferramentas. Confira antes de certificar.</div>
+  </div>`;
+  $("cCopiar").onclick = () => copiar(
+    `Disponibilização: ${br(disp)}\nPublicação: ${br(r.pub)}\nInício do prazo: ${br(r.inicio)}\nPrazo final (${dias} dias ${tipo === "civel" ? "úteis" : "corridos"}): ${br(r.fim)}`
+  );
+}
+
+function abrirCalc(disp) {
+  $("cDisp").value = disp || $("cDisp").value || hojeISO();
+  $("calc").showModal();
+  rodarCalc();
+}
+
 /* ===================== Inicialização ===================== */
 
 function init() {
   $("dataIni").value = hojeISO();
   $("dataFim").value = hojeISO();
-  $("modeloCert").value = localStorage.getItem("djen_modelo_cert") || MODELO_PADRAO;
+  $("modeloCert").value = localStorage.getItem("djen_modelo_cert_v2") || MODELO_PADRAO;
   montarSelectOrgaos();
 
   $("btnBuscar").onclick = consultar;
@@ -815,8 +1028,14 @@ function init() {
     const d = soDigitos($("processo").value);
     if (d.length === 20) $("processo").value = mascaraCNJ(d);
   });
-  $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert", $("modeloCert").value));
-  $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert"); };
+  $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert_v2", $("modeloCert").value));
+  $("btnCalc").onclick = () => abrirCalc();
+  ["cDisp", "cDias", "cTipo", "cDobro"].forEach((id) => $(id).addEventListener("input", rodarCalc));
+  $("cTipo").addEventListener("change", rodarCalc);
+  $("cAtalhos").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) { $("cDias").value = b.dataset.d; rodarCalc(); } });
+  $("feriadosExtra").value = localStorage.getItem("djen_feriados_extra") || "";
+  $("feriadosExtra").addEventListener("input", () => localStorage.setItem("djen_feriados_extra", $("feriadosExtra").value));
+  $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert_v2"); };
 
   // Ações dos cards (delegação de eventos).
   $("lista").addEventListener("click", (e) => {
@@ -831,6 +1050,7 @@ function init() {
       b.textContent = t.classList.contains("open") ? "Recolher texto" : "Ver texto completo";
     } else if (b.dataset.acao === "copiarCert") copiar(textoCertidao(it));
     else if (b.dataset.acao === "copiarProc") copiar(itemProcesso(it));
+    else if (b.dataset.acao === "prazo") abrirCalc((it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10));
   });
   $("resumo").addEventListener("click", (e) => {
     const m = e.target.closest("[data-modo]");
