@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buscador DJEN – TJAC 2º Grau (v2)</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5d6b7c;
+    --line: #dde3ea;
+    --brand: #0f4c81;
+    --brand-soft: #e7f0f9;
+    --ok: #1f7a4d;
+    --ok-soft: #e5f5ec;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e0;
+    --err: #a4262c;
+    --err-soft: #fdecec;
+    --mark: #fff1a8;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    background: var(--brand);
+    color: #fff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 650; }
+  header .sub { opacity: .85; font-size: 13px; }
+  header .ver { margin-left: auto; font-size: 12px; background: rgba(255,255,255,.15); padding: 2px 8px; border-radius: 99px; }
+
+  main {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    padding: 20px 28px 40px;
+    max-width: 1500px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 14px; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  aside.panel { position: sticky; top: 16px; }
+  @media (max-width: 900px) { aside.panel { position: static; } }
+
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: var(--brand); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); }
+
+  button {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--brand); }
+  button.primary {
+    width: 100%;
+    margin-top: 16px;
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+    padding: 10px;
+    font-weight: 600;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .quick button { font-size: 12px; padding: 3px 8px; }
+
+  .credit { font-size: 12px; color: var(--muted); margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .credit a { color: var(--brand); }
+
+  /* Resultados */
+  .summary {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin-bottom: 14px;
+  }
+  .summary .big { font-size: 18px; font-weight: 650; }
+  .summary .spacer { flex: 1; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .toolbar input, .toolbar select { width: auto; min-width: 200px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip {
+    font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line);
+    background: #fff; cursor: pointer; user-select: none;
+  }
+  .chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .chip .n { opacity: .7; margin-left: 4px; }
+
+  .status { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+  .status.info { background: var(--brand-soft); color: var(--brand); }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.warn { background: var(--warn-soft); color: var(--warn); }
+  .status.err { background: var(--err-soft); color: var(--err); }
+
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 6px; }
+
+  .group-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 8px; }
+
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .item.cancel { border-left-color: var(--err); }
+  .item-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+  .proc { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 15px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .tag.red { background: var(--err-soft); color: var(--err); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .parts { font-size: 13px; margin-top: 6px; color: var(--muted); }
+  .parts b { color: var(--ink); font-weight: 600; }
+  .texto {
+    margin-top: 10px; font-size: 14px; text-align: justify; white-space: pre-wrap;
+    max-height: 7.5em; overflow: hidden; position: relative;
+  }
+  .texto.open { max-height: none; }
+  .texto.longo:not(.open)::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5em;
+    background: linear-gradient(transparent, #fff);
+  }
+  mark { background: var(--mark); padding: 0 1px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .actions a, .actions button { font-size: 13px; padding: 5px 10px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .actions a:hover, .actions button:hover { border-color: var(--brand); }
+  .actions .cert { background: var(--ok-soft); border-color: #bfe3cf; color: var(--ok); font-weight: 600; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 6px 14px; }
+  .seg button.on { background: var(--brand); color: #fff; }
+  .tag.saj { background: #f1e8fb; color: #6a2fa0; }
+  .tag.eproc { background: #e3f4f4; color: #0b6b6b; }
+  .tag.pje { background: #fdf0e1; color: #9a5b00; }
+  .tag.outro { background: #eef0f3; color: var(--muted); }
+  .lista-grupo { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+  .lista-grupo h3 { margin: 0; font-size: 15px; display: flex; gap: 10px; align-items: center; }
+  .lista-grupo h3 .n { color: var(--muted); font-weight: 500; }
+  .lista-grupo h3 button { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+  .lista-grupo table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  .lista-grupo td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .lista-grupo td.proc { font-family: ui-monospace, Consolas, monospace; font-weight: 600; white-space: nowrap; width: 1%; }
+  .lista-grupo td.muted { color: var(--muted); font-size: 13px; }
+  .lista-grupo td.tg { width: 150px; }
+  .lista-grupo td.dt { width: 100px; }
+  .lista-grupo td.lk { width: 60px; text-align: right; }
+  @media print { header, aside, .toolbar, .chips, .actions, .lista-grupo h3 button { display: none !important; } main { display: block; } }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  textarea { width: 100%; min-height: 110px; font: 13px/1.4 ui-monospace, Consolas, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
+  .orgaos-list { font-size: 13px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; margin-top: 6px; }
+  .orgaos-list div { display: flex; justify-content: space-between; gap: 8px; }
+  .orgaos-list code { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Buscador DJEN – TJAC 2º Grau</h1>
+  <span class="sub">Conferência de publicações no Diário de Justiça Eletrônico Nacional</span>
+  <span class="ver">Versão 2.0 (teste)</span>
+</header>
+
+<main>
+  <aside class="panel">
+    <h2>Buscar publicações</h2>
+
+    <label for="orgao">Órgão</label>
+    <select id="orgao"></select>
+    <div class="hint">"Todos" consulta cada órgão do 2º grau da lista.</div>
+
+    <label>Período de disponibilização</label>
+    <div class="row">
+      <input type="date" id="dataIni" aria-label="Data inicial" />
+      <input type="date" id="dataFim" aria-label="Data final" />
+    </div>
+    <div class="quick">
+      <button type="button" data-dias="0">Hoje</button>
+      <button type="button" data-dias="1">Ontem</button>
+      <button type="button" data-dias="7">Últimos 7 dias</button>
+      <button type="button" data-dias="30">Últimos 30 dias</button>
+    </div>
+
+    <label for="processo">Nº do processo</label>
+    <input type="text" id="processo" placeholder="0000000-00.0000.8.01.0000" autocomplete="off" />
+    <div class="hint">Com o nº do processo, a busca vale para qualquer órgão do TJAC.</div>
+
+    <details id="maisFiltros">
+      <summary>Mais filtros</summary>
+      <label for="parte">Nome da parte</label>
+      <input type="text" id="parte" autocomplete="off" />
+      <label for="advogado">Nome do advogado</label>
+      <input type="text" id="advogado" autocomplete="off" />
+      <label>OAB</label>
+      <div class="row">
+        <input type="text" id="oab" placeholder="Número" autocomplete="off" />
+        <input type="text" id="ufOab" placeholder="UF" maxlength="2" value="" autocomplete="off" />
+      </div>
+      <label for="orgaoManual">Código de órgão (manual)</label>
+      <input type="number" id="orgaoManual" placeholder="Ex.: 48870" />
+      <div class="hint">Se preenchido, substitui o órgão escolhido acima.</div>
+    </details>
+
+    <button class="primary" id="btnBuscar" type="button">Consultar</button>
+
+    <details>
+      <summary>Ferramentas</summary>
+      <label for="modeloCert">Modelo do texto de certidão</label>
+      <textarea id="modeloCert"></textarea>
+      <div class="hint">
+        Campos: {tipo}, {processo}, {orgao}, {disponibilizacao}, {publicacao}, {comunicacao}, {link}.
+        Fica salvo neste navegador.
+      </div>
+      <div class="quick"><button type="button" id="btnModeloPadrao">Restaurar padrão</button></div>
+
+      <label style="margin-top:16px">Descobrir órgãos do 2º grau</label>
+      <div class="hint">
+        Testa códigos próximos aos já conhecidos e mostra os que tiveram publicações nos últimos 60 dias.
+        Leva cerca de 1 minuto. Os órgãos achados entram na lista deste navegador.
+      </div>
+      <div class="quick">
+        <button type="button" id="btnDescobrir">Descobrir órgãos</button>
+        <button type="button" id="btnExportOrgaos">Copiar lista</button>
+        <button type="button" id="btnResetOrgaos">Voltar à lista padrão</button>
+      </div>
+      <div class="orgaos-list" id="orgaosList"></div>
+    </details>
+
+    <div class="credit">
+      Buscador criado por <strong>José Santiago de Queiroz Neto</strong> – Técnico Judiciário – Matrícula 7001567 – com uso de IA.<br />
+      Contato: <a href="mailto:jose.neto@tjac.jus.br">jose.neto@tjac.jus.br</a><br />
+      Dados: API pública do DJEN (CNJ). Funciona a partir de conexões no Brasil.
+    </div>
+  </aside>
+
+  <section>
+    <div id="status"></div>
+    <div id="resumo"></div>
+    <div id="lista">
+      <div class="empty panel">
+        <strong>Nenhuma consulta ainda</strong>
+        Escolha o órgão e o período, ou informe o nº do processo, e clique em Consultar.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ===================== Configuração ===================== */
+
+const API = "https://comunicaapi.pje.jus.br/api/v1/comunicacao";
+const TRIBUNAL = "TJAC";
+const POR_PAGINA = 100;
+const MAX_PAGINAS = 50;
+const PAUSA_MS = 350;
+
+// Órgãos do 2º grau conhecidos (código usado pela API do DJEN).
+const ORGAOS_PADRAO = [
+  { id: "48862", nome: "Vice-Presidência" },
+  { id: "48867", nome: "Câmara Criminal" },
+  { id: "48870", nome: "Primeira Câmara Cível" },
+  { id: "48871", nome: "Segunda Câmara Cível" },
+  { id: "48878", nome: "Pleno Jurisdicional" },
+  { id: "52077", nome: "Câmaras Cíveis Reunidas" },
+  { id: "61579", nome: "Plantão Judiciário" },
+];
+
+// Faixas testadas pela ferramenta "Descobrir órgãos".
+const FAIXAS_DESCOBERTA = [
+  [48850, 48900],
+  [52070, 52085],
+  [61570, 61590],
+];
+
+const MODELO_PADRAO =
+  "Certifico que o(a) {tipo} proferido(a) nos autos nº {processo} ({orgao}) foi disponibilizado(a) " +
+  "no Diário de Justiça Eletrônico Nacional – DJEN em {disponibilizacao}, considerando-se publicado(a) " +
+  "em {publicacao}. Comunicação nº {comunicacao}.";
+
+/* ===================== Utilidades ===================== */
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function hojeISO(deslocDias = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - deslocDias);
+  return isoLocal(d);
+}
+function isoLocal(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function br(iso) {
+  if (!iso) return "";
+  const [a, m, d] = String(iso).slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+}
+// DJEN: considera-se publicado no primeiro dia útil seguinte à disponibilização.
+// Aqui só pulamos sábado e domingo; feriados e suspensões precisam ser conferidos.
+function proximoDiaUtil(iso) {
+  if (!iso) return "";
+  const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const dt = new Date(a, m - 1, d);
+  do { dt.setDate(dt.getDate() + 1); } while (dt.getDay() === 0 || dt.getDay() === 6);
+  return isoLocal(dt);
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+// O campo "texto" vem em HTML; convertemos para texto puro com segurança.
+function htmlParaTexto(html, prof = 0) {
+  const doc = new DOMParser().parseFromString(String(html ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n"), "text/html");
+  doc.querySelectorAll("script, style").forEach((n) => n.remove());
+  const t = doc.body.textContent || "";
+  // Alguns textos chegam com o HTML escapado duas vezes; nesse caso, limpamos de novo.
+  if (prof < 2 && (/&lt;|&gt;|&amp;/.test(t) || /<\/?[a-z][^>]*>/i.test(t))) return htmlParaTexto(t, prof + 1);
+  return t.replace(/\n{3,}/g, "\n\n").trim();
+}
+function soDigitos(s) { return String(s ?? "").replace(/\D/g, ""); }
+function mascaraCNJ(n) {
+  const d = soDigitos(n);
+  if (d.length !== 20) return n || "";
+  return `${d.slice(0, 7)}-${d.slice(7, 9)}.${d.slice(9, 13)}.${d.slice(13, 14)}.${d.slice(14, 16)}.${d.slice(16)}`;
+}
+function regexEscape(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function semAcento(s) { return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = texto; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast("Copiado");
+}
+function setStatus(tipo, html) {
+  $("status").innerHTML = html ? `<div class="status ${tipo}">${html}</div>` : "";
+}
+
+/* ===================== Órgãos ===================== */
+
+function carregarOrgaos() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem("djen_orgaos") || "null");
+    if (Array.isArray(salvo) && salvo.length) return salvo;
+  } catch {}
+  return ORGAOS_PADRAO.slice();
+}
+let ORGAOS = carregarOrgaos();
+
+function salvarOrgaos() { localStorage.setItem("djen_orgaos", JSON.stringify(ORGAOS)); }
+
+function montarSelectOrgaos() {
+  const sel = $("orgao");
+  const atual = sel.value || localStorage.getItem("djen_ultimo_orgao") || "todos";
+  const ordenados = ORGAOS.slice().sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  sel.innerHTML =
+    `<option value="todos">Todos os órgãos do 2º grau (${ORGAOS.length})</option>` +
+    ordenados.map((o) => `<option value="${esc(o.id)}">${esc(o.nome)}</option>`).join("");
+  sel.value = [...sel.options].some((o) => o.value === atual) ? atual : "todos";
+
+  $("orgaosList").innerHTML = ordenados
+    .map((o) => `<div><span>${esc(o.nome)}</span><code>${esc(o.id)}</code></div>`)
+    .join("");
+}
+
+/* ===================== Consulta à API ===================== */
+
+function montarUrl(params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) q.set(k, v);
+  return `${API}?${q.toString()}`;
+}
+
+async function buscarPagina(params, tentativas = 3) {
+  for (let i = 0; i < tentativas; i++) {
+    let resp;
+    try {
+      resp = await fetch(montarUrl(params), { headers: { Accept: "application/json" } });
+    } catch (e) {
+      if (i === tentativas - 1) throw new Error("Sem conexão com a API do DJEN (" + e.message + ").");
+      await sleep(800 * (i + 1));
+      continue;
+    }
+    if (resp.status === 403) throw new Error("A API do DJEN recusou o acesso (403). Ela só responde a conexões do Brasil.");
+    if (resp.status === 429 || resp.status >= 500) {
+      if (i === tentativas - 1) throw new Error(`A API do DJEN está instável (erro ${resp.status}). Tente de novo em instantes.`);
+      await sleep(1200 * (i + 1));
+      continue;
+    }
+    if (!resp.ok) throw new Error(`Erro ${resp.status} na consulta.`);
+    return resp.json();
+  }
+}
+
+// Busca todas as páginas para um conjunto de filtros.
+async function buscarTudo(base, aoProgredir) {
+  const itens = [];
+  let porPagina = POR_PAGINA;
+  for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
+    const json = await buscarPagina({ ...base, itensPorPagina: porPagina, pagina });
+    const lote = json?.items || [];
+    const total = Number(json?.count || 0);
+    // Alguns relatos indicam que páginas grandes podem voltar vazias; reduzimos e repetimos.
+    if (!lote.length && total > itens.length && porPagina > 50 && pagina === 1) {
+      porPagina = 50; pagina = 0; continue;
+    }
+    itens.push(...lote);
+    aoProgredir?.(itens.length, total);
+    if (!lote.length || itens.length >= total) break;
+    await sleep(PAUSA_MS);
+  }
+  return itens;
+}
+
+let RESULTADOS = [];
+let FILTRO_TIPO = "";
+let FILTRO_ORIGEM = "";
+let MODO = localStorage.getItem("djen_modo") || "cards";
+let BUSCA_LOCAL = "";
+let ULTIMA_CONSULTA = null;
+
+async function consultar() {
+  const btn = $("btnBuscar");
+  const processo = soDigitos($("processo").value);
+  const manual = $("orgaoManual").value.trim();
+  const escolha = manual || $("orgao").value;
+  let ini = $("dataIni").value || hojeISO();
+  let fim = $("dataFim").value || ini;
+  if (fim < ini) [ini, fim] = [fim, ini];
+
+  if ($("processo").value.trim() && processo.length !== 20) {
+    setStatus("warn", "O nº do processo precisa ter 20 dígitos (padrão CNJ).");
+    return;
+  }
+
+  const filtrosExtras = {
+    nomeParte: $("parte").value.trim(),
+    nomeAdvogado: $("advogado").value.trim(),
+    numeroOab: soDigitos($("oab").value),
+    ufOab: $("ufOab").value.trim().toUpperCase(),
+  };
+
+  const base = {
+    siglaTribunal: TRIBUNAL,
+    dataDisponibilizacaoInicio: ini,
+    dataDisponibilizacaoFim: fim,
+    numeroProcesso: processo,
+    ...filtrosExtras,
+  };
+
+  // Com nº do processo e sem código manual, a busca é no TJAC inteiro.
+  let alvos;
+  if (manual) alvos = [{ id: manual, nome: `Órgão ${manual}` }];
+  else if (processo) alvos = [{ id: "", nome: "Todo o TJAC" }];
+  else if (escolha === "todos") alvos = ORGAOS.slice();
+  else alvos = ORGAOS.filter((o) => o.id === escolha);
+
+  localStorage.setItem("djen_ultimo_orgao", $("orgao").value);
+  btn.disabled = true;
+  btn.textContent = "Consultando...";
+  RESULTADOS = [];
+  FILTRO_TIPO = "";
+  FILTRO_ORIGEM = "";
+  const falhas = [];
+
+  try {
+    for (let i = 0; i < alvos.length; i++) {
+      const alvo = alvos[i];
+      const rotulo = alvos.length > 1 ? `${alvo.nome} (${i + 1} de ${alvos.length})` : alvo.nome;
+      setStatus("info", `Consultando ${esc(rotulo)}...`);
+      try {
+        const itens = await buscarTudo({ ...base, orgaoId: alvo.id }, (n, total) =>
+          setStatus("info", `Consultando ${esc(rotulo)}... ${n} de ${total}`)
+        );
+        RESULTADOS.push(...itens.map((it) => ({ ...it, _orgaoNome: it.nomeOrgao || alvo.nome })));
+      } catch (e) {
+        if (alvos.length === 1) throw e;
+        falhas.push(`${alvo.nome}: ${e.message}`);
+      }
+      if (i < alvos.length - 1) await sleep(PAUSA_MS);
+    }
+
+    // Remove duplicados pelo id da comunicação.
+    const vistos = new Set();
+    RESULTADOS = RESULTADOS.filter((it) => {
+      const k = it.id ?? it.hash;
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+
+    ULTIMA_CONSULTA = { ini, fim, processo, alvos: alvos.map((a) => a.nome) };
+    const periodo = ini === fim ? br(ini) : `${br(ini)} a ${br(fim)}`;
+    if (falhas.length) {
+      setStatus("warn", `Consulta concluída com falhas em ${falhas.length} órgão(s):<br>${falhas.map(esc).join("<br>")}`);
+    } else if (RESULTADOS.length) {
+      setStatus("ok", `${RESULTADOS.length} publicação(ões) encontrada(s) em ${periodo}.`);
+    } else {
+      setStatus("warn", `Nenhuma publicação encontrada em ${periodo} com esses filtros.`);
+    }
+    render();
+  } catch (e) {
+    setStatus("err", esc(e.message));
+    render();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Consultar";
+  }
+}
+
+/* ===================== Exibição ===================== */
+
+// Identifica o sistema de origem pelo link do documento (e, se faltar, pelo texto).
+function origem(it) {
+  if (it._origem) return it._origem;
+  const fonte = String(it.link || "").toLowerCase();
+  const texto = fonte ? "" : String(it.texto || "").toLowerCase().slice(0, 3000);
+  const s = fonte + " " + texto;
+  let o = "Não identificado";
+  if (/eproc/.test(s)) o = "eproc";
+  else if (/esaj|\bsaj\b|cpopg|cposg|\/cposgcr|\/pastadigital/.test(s)) o = "SAJ";
+  else if (/pje/.test(s)) o = "PJe";
+  return (it._origem = o);
+}
+function origemClasse(o) { return { SAJ: "saj", eproc: "eproc", PJe: "pje" }[o] || "outro"; }
+
+function itemProcesso(it) { return it.numeroprocessocommascara || mascaraCNJ(it.numero_processo); }
+
+function textoCertidao(it) {
+  const modelo = $("modeloCert").value || MODELO_PADRAO;
+  const disp = it.data_disponibilizacao || it.datadisponibilizacao;
+  const campos = {
+    tipo: it.tipoDocumento || it.tipoComunicacao || "ato",
+    processo: itemProcesso(it),
+    orgao: it._orgaoNome || "",
+    disponibilizacao: br(disp),
+    publicacao: br(proximoDiaUtil(disp)),
+    comunicacao: it.numeroComunicacao ?? it.id ?? "",
+    link: it.link || "",
+  };
+  return modelo.replace(/\{(\w+)\}/g, (m, k) => (k in campos ? campos[k] : m));
+}
+
+function destacar(textoPuro) {
+  let html = esc(textoPuro);
+  const termo = BUSCA_LOCAL.trim();
+  if (termo) {
+    html = html.replace(new RegExp(regexEscape(esc(termo)), "gi"), (m) => `<mark>${m}</mark>`);
+  }
+  return html;
+}
+
+function filtrados() {
+  const termo = semAcento(BUSCA_LOCAL.trim());
+  return RESULTADOS.filter((it) => {
+    if (FILTRO_TIPO && (it.tipoDocumento || "Sem tipo") !== FILTRO_TIPO) return false;
+    if (FILTRO_ORIGEM && origem(it) !== FILTRO_ORIGEM) return false;
+    if (!termo) return true;
+    if (!it._textoPuro) it._textoPuro = htmlParaTexto(it.texto);
+    const alvo = semAcento([it._textoPuro, itemProcesso(it), it.nomeClasse, nomesPartes(it), nomesAdvogados(it)].join(" "));
+    return alvo.includes(termo);
+  });
+}
+
+function nomesPartes(it) {
+  return (it.destinatarios || []).map((d) => d.nome + (d.polo ? ` (${d.polo})` : "")).join("; ");
+}
+function nomesAdvogados(it) {
+  return (it.destinatarioadvogados || [])
+    .map((x) => x.advogado || x)
+    .map((a) => `${a.nome || ""}${a.numero_oab ? ` – OAB ${a.numero_oab}/${a.uf_oab || ""}` : ""}`)
+    .join("; ");
+}
+
+function render() {
+  const lista = $("lista");
+  const resumo = $("resumo");
+  if (!RESULTADOS.length) {
+    resumo.innerHTML = "";
+    lista.innerHTML = `<div class="empty panel"><strong>Nada para mostrar</strong>Ajuste os filtros e consulte de novo.</div>`;
+    return;
+  }
+
+  // Contagem por tipo de documento.
+  const porTipo = {};
+  RESULTADOS.forEach((it) => { const t = it.tipoDocumento || "Sem tipo"; porTipo[t] = (porTipo[t] || 0) + 1; });
+  const chips = Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([t, n]) =>
+    `<span class="chip ${FILTRO_TIPO === t ? "on" : ""}" data-tipo="${esc(t)}">${esc(t)}<span class="n">${n}</span></span>`
+  ).join("");
+
+  const porOrigem = {};
+  RESULTADOS.forEach((it) => { const o = origem(it); porOrigem[o] = (porOrigem[o] || 0) + 1; });
+  const chipsOrigem = Object.entries(porOrigem).sort((a, b) => b[1] - a[1]).map(([o, n]) =>
+    `<span class="chip ${FILTRO_ORIGEM === o ? "on" : ""}" data-origem="${esc(o)}">${esc(o)}<span class="n">${n}</span></span>`
+  ).join("");
+
+  const vis = filtrados();
+  resumo.innerHTML = `
+    <div class="toolbar">
+      <input type="search" id="buscaLocal" placeholder="Procurar nos resultados (texto, parte, processo...)" value="${esc(BUSCA_LOCAL)}" style="flex:1" />
+      <span class="seg"><button type="button" data-modo="cards" class="${MODO === "cards" ? "on" : ""}">Detalhado</button><button type="button" data-modo="lista" class="${MODO === "lista" ? "on" : ""}">Lista</button></span>
+      <button type="button" id="btnCopiarLista">Copiar lista de processos</button>
+      <button type="button" id="btnCsv">Exportar planilha (CSV)</button>
+      <button type="button" id="btnImprimir">Imprimir</button>
+    </div>
+    <div class="chips">
+      <span class="chip ${FILTRO_TIPO ? "" : "on"}" data-tipo="">Todos<span class="n">${RESULTADOS.length}</span></span>
+      ${chips}
+    </div>
+    <div class="chips">
+      <span class="chip ${FILTRO_ORIGEM ? "" : "on"}" data-origem="">Qualquer origem</span>
+      ${chipsOrigem}
+    </div>
+    <div class="summary"><span class="big">${vis.length} de ${RESULTADOS.length} publicação(ões)</span></div>
+  `;
+
+  if (MODO === "lista") { lista.innerHTML = listaHtml(vis); ligarToolbar(); return; }
+
+  // Agrupa por órgão quando houver mais de um.
+  const grupos = {};
+  vis.forEach((it) => { (grupos[it._orgaoNome] ||= []).push(it); });
+  const nomesGrupos = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+  lista.innerHTML = nomesGrupos.map((g) => {
+    const titulo = nomesGrupos.length > 1 ? `<div class="group-title">${esc(g)} · ${grupos[g].length}</div>` : "";
+    return titulo + grupos[g]
+      .sort((a, b) => String(b.data_disponibilizacao).localeCompare(String(a.data_disponibilizacao)))
+      .map(cardHtml).join("");
+  }).join("") || `<div class="empty panel"><strong>Nenhum resultado com esse filtro</strong></div>`;
+
+  ligarToolbar();
+}
+
+function ligarToolbar() {
+  const busca = $("buscaLocal");
+  busca.addEventListener("input", () => {
+    BUSCA_LOCAL = busca.value;
+    const pos = busca.selectionStart;
+    render();
+    const b = $("buscaLocal"); b.focus(); b.setSelectionRange(pos, pos);
+  });
+  $("btnCsv").onclick = exportarCsv;
+  $("btnCopiarLista").onclick = () => copiar(textoLista(""));
+  $("btnImprimir").onclick = () => { document.querySelectorAll(".texto").forEach((t) => t.classList.add("open")); window.print(); };
+}
+
+// Modo lista: processos agrupados pelo tipo de documento.
+function listaHtml(vis) {
+  if (!vis.length) return `<div class="empty panel"><strong>Nenhum resultado com esse filtro</strong></div>`;
+  const grupos = {};
+  vis.forEach((it) => { (grupos[it.tipoDocumento || "Sem tipo"] ||= []).push(it); });
+  return Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([tipo, itens]) => {
+    itens.sort((a, b) => itemProcesso(a).localeCompare(itemProcesso(b)));
+    const linhas = itens.map((it) => `
+      <tr>
+        <td class="proc">${esc(itemProcesso(it))}</td>
+        <td class="tg"><span class="tag ${origemClasse(origem(it))}">${esc(origem(it))}</span></td>
+        <td class="muted">${esc(it._orgaoNome)}</td>
+        <td class="muted dt">${br(it.data_disponibilizacao || it.datadisponibilizacao)}</td>
+        <td class="muted lk">${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">abrir</a>` : ""}</td>
+      </tr>`).join("");
+    return `<div class="lista-grupo">
+      <h3>${esc(tipo)} <span class="n">${itens.length}</span>
+        <button type="button" data-copiar-tipo="${esc(tipo)}">Copiar lista</button></h3>
+      <table>${linhas}</table>
+    </div>`;
+  }).join("");
+}
+
+function textoLista(tipo) {
+  const vis = filtrados().filter((it) => !tipo || (it.tipoDocumento || "Sem tipo") === tipo);
+  const grupos = {};
+  vis.forEach((it) => { (grupos[it.tipoDocumento || "Sem tipo"] ||= []).push(it); });
+  return Object.entries(grupos).map(([t, itens]) =>
+    `${t.toUpperCase()} (${itens.length})\n` +
+    itens.map((it) => `${itemProcesso(it)} – ${origem(it)}`).join("\n")
+  ).join("\n\n");
+}
+
+function cardHtml(it) {
+  const idx = RESULTADOS.indexOf(it);
+  if (!it._textoPuro) it._textoPuro = htmlParaTexto(it.texto);
+  const disp = it.data_disponibilizacao || it.datadisponibilizacao;
+  const cancelado = it.motivo_cancelamento || (it.ativo === false);
+  const certUrl = it.hash ? `${API}/${encodeURIComponent(it.hash)}/certidao` : "";
+  const partes = nomesPartes(it);
+  const advs = nomesAdvogados(it);
+  return `
+  <article class="item ${cancelado ? "cancel" : ""}">
+    <div class="item-head">
+      <span class="proc">${esc(itemProcesso(it))}</span>
+      <span class="tag">${esc(it.tipoDocumento || it.tipoComunicacao || "Sem tipo")}</span>
+      <span class="tag ${origemClasse(origem(it))}">${esc(origem(it))}</span>
+      ${cancelado ? `<span class="tag red">Cancelada${it.motivo_cancelamento ? ": " + esc(it.motivo_cancelamento) : ""}</span>` : ""}
+    </div>
+    <div class="meta">
+      <span>Disponibilização: <b>${br(disp)}</b></span>
+      <span>Publicação: <b>${br(proximoDiaUtil(disp))}</b> <span title="Próximo dia útil, sem contar feriados">(*)</span></span>
+      ${it.nomeClasse ? `<span>Classe: <b>${esc(it.nomeClasse)}</b></span>` : ""}
+      <span>Órgão: <b>${esc(it._orgaoNome)}</b></span>
+      ${it.numeroComunicacao ? `<span>Comunicação nº <b>${esc(it.numeroComunicacao)}</b></span>` : ""}
+    </div>
+    ${partes ? `<div class="parts">Destinatários: <b>${esc(partes)}</b></div>` : ""}
+    ${advs ? `<div class="parts">Advogados: <b>${esc(advs)}</b></div>` : ""}
+    <div class="texto ${it._textoPuro.length > 400 ? "longo" : "open"}" id="tx-${idx}">${destacar(it._textoPuro)}</div>
+    <div class="actions">
+      ${it._textoPuro.length > 400 ? `<button type="button" data-acao="abrir" data-i="${idx}">Ver texto completo</button>` : ""}
+      <button type="button" data-acao="copiarCert" data-i="${idx}">Copiar texto de certidão</button>
+      <button type="button" data-acao="copiarProc" data-i="${idx}">Copiar nº do processo</button>
+      ${certUrl ? `<a class="cert" href="${esc(certUrl)}" target="_blank" rel="noopener">Certidão DJEN (PDF)</a>` : ""}
+      ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Abrir documento</a>` : ""}
+    </div>
+  </article>`;
+}
+
+function exportarCsv() {
+  const cols = ["Processo", "Origem", "Órgão", "Tipo", "Classe", "Disponibilização", "Publicação (estimada)", "Comunicação", "Destinatários", "Advogados", "Link", "Certidão", "Texto"];
+  const linhas = filtrados().map((it) => {
+    const disp = it.data_disponibilizacao || it.datadisponibilizacao;
+    return [
+      itemProcesso(it), origem(it), it._orgaoNome, it.tipoDocumento || "", it.nomeClasse || "", br(disp), br(proximoDiaUtil(disp)),
+      it.numeroComunicacao ?? it.id ?? "", nomesPartes(it), nomesAdvogados(it), it.link || "",
+      it.hash ? `${API}/${it.hash}/certidao` : "", (it._textoPuro || htmlParaTexto(it.texto)).replace(/\s+/g, " "),
+    ];
+  });
+  const csv = [cols, ...linhas].map((l) => l.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  const q = ULTIMA_CONSULTA || {};
+  a.href = URL.createObjectURL(blob);
+  a.download = `djen_tjac_${q.ini || ""}_${q.fim || ""}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ===================== Descoberta de órgãos ===================== */
+
+async function descobrirOrgaos() {
+  const btn = $("btnDescobrir");
+  btn.disabled = true;
+  const conhecidos = new Map(ORGAOS.map((o) => [o.id, o]));
+  const ini = hojeISO(60), fim = hojeISO(0);
+  const codigos = [];
+  FAIXAS_DESCOBERTA.forEach(([a, b]) => { for (let c = a; c <= b; c++) codigos.push(String(c)); });
+  let novos = 0;
+  try {
+    for (let i = 0; i < codigos.length; i++) {
+      const id = codigos[i];
+      btn.textContent = `Testando ${i + 1}/${codigos.length}...`;
+      try {
+        const json = await buscarPagina({
+          siglaTribunal: TRIBUNAL, orgaoId: id, itensPorPagina: 5, pagina: 1,
+          dataDisponibilizacaoInicio: ini, dataDisponibilizacaoFim: fim,
+        }, 2);
+        const it = json?.items?.[0];
+        if (it?.nomeOrgao) {
+          if (!conhecidos.has(id)) novos++;
+          conhecidos.set(id, { id, nome: it.nomeOrgao });
+        }
+      } catch (e) {
+        if (/403/.test(e.message)) throw e;
+      }
+      await sleep(PAUSA_MS);
+    }
+    ORGAOS = [...conhecidos.values()];
+    salvarOrgaos();
+    montarSelectOrgaos();
+    toast(`${novos} órgão(s) novo(s) encontrado(s)`);
+  } catch (e) {
+    setStatus("err", esc(e.message));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Descobrir órgãos";
+  }
+}
+
+/* ===================== Inicialização ===================== */
+
+function init() {
+  $("dataIni").value = hojeISO();
+  $("dataFim").value = hojeISO();
+  $("modeloCert").value = localStorage.getItem("djen_modelo_cert") || MODELO_PADRAO;
+  montarSelectOrgaos();
+
+  $("btnBuscar").onclick = consultar;
+  document.querySelectorAll("aside input").forEach((el) =>
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") consultar(); })
+  );
+  document.querySelectorAll(".quick [data-dias]").forEach((b) => b.addEventListener("click", () => {
+    const d = Number(b.dataset.dias);
+    if (d === 1) { $("dataIni").value = hojeISO(1); $("dataFim").value = hojeISO(1); }
+    else { $("dataIni").value = hojeISO(d); $("dataFim").value = hojeISO(); }
+  }));
+  $("processo").addEventListener("blur", () => {
+    const d = soDigitos($("processo").value);
+    if (d.length === 20) $("processo").value = mascaraCNJ(d);
+  });
+  $("modeloCert").addEventListener("input", () => localStorage.setItem("djen_modelo_cert", $("modeloCert").value));
+  $("btnModeloPadrao").onclick = () => { $("modeloCert").value = MODELO_PADRAO; localStorage.removeItem("djen_modelo_cert"); };
+  $("btnDescobrir").onclick = descobrirOrgaos;
+  $("btnExportOrgaos").onclick = () => copiar(JSON.stringify(ORGAOS, null, 2));
+  $("btnResetOrgaos").onclick = () => { localStorage.removeItem("djen_orgaos"); ORGAOS = ORGAOS_PADRAO.slice(); montarSelectOrgaos(); toast("Lista padrão restaurada"); };
+
+  // Ações dos cards (delegação de eventos).
+  $("lista").addEventListener("click", (e) => {
+    const cl = e.target.closest("button[data-copiar-tipo]");
+    if (cl) { copiar(textoLista(cl.dataset.copiarTipo)); return; }
+    const b = e.target.closest("button[data-acao]");
+    if (!b) return;
+    const it = RESULTADOS[Number(b.dataset.i)];
+    if (b.dataset.acao === "abrir") {
+      const t = $(`tx-${b.dataset.i}`);
+      t.classList.toggle("open");
+      b.textContent = t.classList.contains("open") ? "Recolher texto" : "Ver texto completo";
+    } else if (b.dataset.acao === "copiarCert") copiar(textoCertidao(it));
+    else if (b.dataset.acao === "copiarProc") copiar(itemProcesso(it));
+  });
+  $("resumo").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-modo]");
+    if (m) { MODO = m.dataset.modo; localStorage.setItem("djen_modo", MODO); render(); return; }
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    if ("tipo" in c.dataset) FILTRO_TIPO = c.dataset.tipo;
+    if ("origem" in c.dataset) FILTRO_ORIGEM = c.dataset.origem;
+    render();
+  });
+}
+init();
+</script>
+</body>
+</html>
