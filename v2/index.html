@@ -151,6 +151,7 @@
   .orig.saj { color: #6a2fa0; }
   .orig.eproc { color: #0b6b6b; }
   .data { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .data b { color: var(--ink); font-weight: 600; }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
   .tag.red { background: var(--err-soft); color: var(--err); }
   .texto { margin-top: 8px; font-size: 14px; line-height: 1.6; text-align: justify; white-space: pre-wrap; }
@@ -177,9 +178,12 @@
   .lista-grupo td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; }
   .lista-grupo td.proc { font-family: ui-monospace, Consolas, monospace; font-weight: 600; white-space: nowrap; width: 1%; }
   .lista-grupo td.muted { color: var(--muted); font-size: 13px; }
-  .lista-grupo td.tg { width: 150px; }
+  .lista-grupo td.tg { width: 70px; }
+  .lista-grupo th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 6px 2px; }
+  .lista-grupo td.acoes { white-space: nowrap; text-align: right; width: 1%; }
+  .lista-grupo td.acoes button, .lista-grupo td.acoes a { font-size: 13px; padding: 0; margin-left: 10px; border: 0; background: none; color: var(--brand); text-decoration: none; cursor: pointer; }
+  .lista-grupo td.acoes button:hover, .lista-grupo td.acoes a:hover { text-decoration: underline; }
   .lista-grupo td.dt { width: 100px; }
-  .lista-grupo td.lk { width: 60px; text-align: right; }
   @media print { header, aside, .toolbar, .chips, .actions, .lista-grupo h3 button { display: none !important; } main { display: block; } }
   dialog#calc { border: 0; border-radius: 12px; padding: 20px 22px; width: min(640px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
   dialog#calc::backdrop { background: rgba(20,30,45,.45); }
@@ -272,7 +276,7 @@
 
       <label for="feriadosExtra" style="margin-top:16px">Outros dias sem prazo</label>
       <textarea id="feriadosExtra" placeholder="20/03/2027 Indisponibilidade do eproc"></textarea>
-      <div class="hint">Um por linha (data e motivo). Entram no cálculo da publicação e dos prazos. Fica salvo neste navegador.</div>
+      <div class="hint">Um por linha (data e motivo). Dá pra colar direto a tabela de feriados do eproc. Entram no cálculo da publicação e dos prazos. Fica salvo neste navegador.</div>
 
     </details>
 
@@ -383,59 +387,90 @@ const MODELO_PADRAO =
 
 /* ===================== Calendário forense (TJAC, 2º grau – Rio Branco) ===================== */
 
-// Dias sem expediente que valem para o 2º grau: feriados nacionais, estaduais, regimentais,
-// pontos facultativos estaduais e o aniversário de Rio Branco.
-// 2026: Portaria PRESI TJAC nº 6569/2025. 2027: provisório (datas fixas e móveis previstas) até sair a portaria.
+// Dias sem prazo para o 2º grau, conforme a tabela de feriados do eproc/TJAC.
+// 2026 a 2028: tabela do eproc (2026 conforme Portarias 6569/2025 e 3006/2026; 2027/2028 como já cadastrados).
+// Recesso (20/12 a 06/01) e "Férias dos Advogados" (07/01 a 20/01) são tratados à parte, todo ano.
 const FERIADOS = {
   "2026-01-01": "Confraternização Universal",
-  "2026-01-22": "Dia do Católico (transferido de 20/01)",
+  "2026-01-22": "Dia do Católico (Portaria 6569/2025)",
   "2026-01-23": "Dia do Evangélico",
   "2026-02-16": "Carnaval",
   "2026-02-17": "Carnaval",
-  "2026-02-18": "Quarta-feira de Cinzas",
+  "2026-02-18": "Carnaval (Quarta-feira de Cinzas)",
+  "2026-03-08": "Dia Internacional da Mulher",
   "2026-04-02": "Quinta-feira Santa",
   "2026-04-03": "Sexta-feira da Paixão",
   "2026-04-21": "Tiradentes",
   "2026-05-01": "Dia do Trabalho",
-  "2026-06-04": "Corpus Christi (ponto facultativo)",
+  "2026-06-04": "Corpus Christi",
   "2026-06-15": "Aniversário do Estado do Acre",
-  "2026-08-06": "Início da Revolução Acreana (ponto facultativo)",
-  "2026-08-11": "Dia do Advogado",
+  "2026-08-07": "Revolução Acreana (Portaria 3006/2026)",
+  "2026-08-10": "Dia do Advogado (Portaria 3006/2026)",
+  "2026-09-05": "Dia da Amazônia",
   "2026-09-07": "Independência do Brasil",
   "2026-10-12": "Nossa Senhora Aparecida",
-  "2026-10-30": "Dia do Servidor Público (transferido de 28/10)",
+  "2026-10-30": "Dia do Servidor Público",
   "2026-11-02": "Finados",
-  "2026-11-19": "Tratado de Petrópolis (transferido de 17/11)",
-  "2026-11-20": "Dia da Consciência Negra",
-  "2026-12-08": "Dia da Justiça",
-  "2026-12-24": "Véspera de Natal (ponto facultativo)",
+  "2026-11-15": "Proclamação da República",
+  "2026-11-19": "Tratado de Petrópolis",
+  "2026-11-20": "Dia Nacional de Zumbi e da Consciência Negra",
+  "2026-12-07": "Dia da Justiça",
   "2026-12-25": "Natal",
-  "2026-12-28": "Aniversário de Rio Branco",
-  "2026-12-31": "Véspera de Ano Novo (ponto facultativo)",
-  // 2027 – provisório
+  // 2027 – conforme cadastrado no eproc em 16/12/2026
   "2027-01-01": "Confraternização Universal",
-  "2027-01-20": "Dia do Católico (provisório)",
-  "2027-02-08": "Carnaval (provisório)",
-  "2027-02-09": "Carnaval (provisório)",
-  "2027-02-10": "Quarta-feira de Cinzas (provisório)",
-  "2027-03-08": "Dia Internacional da Mulher (provisório)",
-  "2027-03-25": "Quinta-feira Santa (provisório)",
-  "2027-03-26": "Sexta-feira da Paixão",
+  "2027-01-23": "Dia do Evangélico",
+  "2027-03-08": "Dia Internacional da Mulher",
   "2027-04-21": "Tiradentes",
-  "2027-05-27": "Corpus Christi (provisório)",
-  "2027-06-15": "Aniversário do Estado do Acre (provisório)",
-  "2027-08-06": "Início da Revolução Acreana (provisório)",
-  "2027-08-11": "Dia do Advogado (provisório)",
+  "2027-05-01": "Dia do Trabalho",
+  "2027-06-11": "Corpus Christi (data cadastrada no eproc)",
+  "2027-06-15": "Aniversário do Estado do Acre",
+  "2027-08-06": "Início da Revolução Acreana",
+  "2027-08-11": "Dia do Advogado",
+  "2027-09-05": "Dia da Amazônia",
   "2027-09-07": "Independência do Brasil",
   "2027-10-12": "Nossa Senhora Aparecida",
-  "2027-10-28": "Dia do Servidor Público (provisório)",
   "2027-11-02": "Finados",
   "2027-11-15": "Proclamação da República",
-  "2027-11-17": "Tratado de Petrópolis (provisório)",
-  "2027-12-08": "Dia da Justiça (provisório)",
-  "2027-12-24": "Véspera de Natal (provisório)",
-  "2027-12-28": "Aniversário de Rio Branco (provisório)",
-  "2027-12-31": "Véspera de Ano Novo (provisório)",
+  "2027-11-17": "Tratado de Petrópolis",
+  "2027-11-20": "Dia Nacional de Zumbi e da Consciência Negra",
+  "2027-12-25": "Natal",
+  // 2028 – conforme cadastrado no eproc em 16/12/2026
+  "2028-01-01": "Confraternização Universal",
+  "2028-01-23": "Dia do Evangélico",
+  "2028-03-08": "Dia Internacional da Mulher",
+  "2028-04-21": "Tiradentes",
+  "2028-05-01": "Dia do Trabalho",
+  "2028-06-11": "Corpus Christi (data cadastrada no eproc)",
+  "2028-06-15": "Aniversário do Estado do Acre",
+  "2028-08-06": "Início da Revolução Acreana",
+  "2028-08-11": "Dia do Advogado",
+  "2028-09-05": "Dia da Amazônia",
+  "2028-09-07": "Independência do Brasil",
+  "2028-10-12": "Nossa Senhora Aparecida",
+  "2028-10-28": "Dia do Servidor Público",
+  "2028-11-02": "Finados",
+  "2028-11-15": "Proclamação da República",
+  "2028-11-17": "Tratado de Petrópolis",
+  "2028-11-20": "Dia Nacional de Zumbi e da Consciência Negra",
+};
+
+// Prováveis dias sem expediente que ainda NÃO estão no eproc (só geram aviso, não entram na conta).
+const PREVISTOS = {
+  "2027-01-20": "Dia do Católico",
+  "2027-02-08": "Carnaval",
+  "2027-02-09": "Carnaval",
+  "2027-02-10": "Quarta-feira de Cinzas",
+  "2027-03-25": "Quinta-feira Santa",
+  "2027-03-26": "Sexta-feira da Paixão",
+  "2027-05-27": "Corpus Christi (data real; o eproc tem 11/06)",
+  "2027-10-28": "Dia do Servidor Público",
+  "2027-12-08": "Dia da Justiça",
+  "2028-02-28": "Carnaval",
+  "2028-02-29": "Carnaval",
+  "2028-03-01": "Quarta-feira de Cinzas",
+  "2028-04-13": "Quinta-feira Santa",
+  "2028-04-14": "Sexta-feira da Paixão",
+  "2028-06-15": "Corpus Christi",
 };
 
 function feriadosExtras() {
@@ -458,10 +493,9 @@ function addDias(iso, n) {
 function diaSemana(iso) { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d).getDay(); }
 const NOMES_DIA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 function mmdd(iso) { return iso.slice(5); }
-// Recesso forense (sem expediente): 20/12 a 06/01.
-function noRecesso(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-06"; }
-// Suspensão dos prazos cíveis (CPC, art. 220): 20/12 a 20/01.
-function naSuspensaoCivel(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-20"; }
+// Recesso forense: 20/12 a 06/01. Férias dos advogados: 07/01 a 20/01 (cadastrados como feriado no eproc).
+function noRecesso(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-20"; }
+function nomeRecesso(iso) { const x = mmdd(iso); return x >= "12-20" || x <= "01-06" ? "recesso forense (20/12 a 06/01)" : "férias dos advogados (07/01 a 20/01)"; }
 
 // Motivo pelo qual o dia não é útil (ou "" se for útil).
 function motivoNaoUtil(iso, extras) {
@@ -469,7 +503,7 @@ function motivoNaoUtil(iso, extras) {
   if (ds === 0 || ds === 6) return NOMES_DIA[ds];
   if (FERIADOS[iso]) return FERIADOS[iso];
   if (extras && extras[iso]) return extras[iso];
-  if (noRecesso(iso)) return "recesso forense (20/12 a 06/01)";
+  if (noRecesso(iso)) return nomeRecesso(iso);
   return "";
 }
 
@@ -748,6 +782,15 @@ function textoCertidao(it) {
   return modelo.replace(/\{(\w+)\}/g, (m, k) => (k in campos ? campos[k] : m));
 }
 
+// Marca o termo procurado dentro de um trecho já escapado.
+function marcarBusca(html) {
+  const termo = BUSCA_LOCAL.trim();
+  if (!termo) return html;
+  return html.replace(new RegExp(regexEscape(esc(termo)), "gi"), (m) => `<mark>${m}</mark>`);
+}
+
+// Como na v1: destaca o nº do processo e o cerne da decisão
+// (o trecho entre o último " - " e " - Magistrado(a)").
 function destacar(textoPuro, tipo) {
   let t = textoPuro.trimStart();
   if (tipo && t.toUpperCase().startsWith(tipo.toUpperCase())) t = t.slice(tipo.length).trimStart();
@@ -864,18 +907,30 @@ function listaHtml(vis) {
   vis.forEach((it) => { (grupos[it.tipoDocumento || "Sem tipo"] ||= []).push(it); });
   return Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([tipo, itens]) => {
     itens.sort((a, b) => itemProcesso(a).localeCompare(itemProcesso(b)));
-    const linhas = itens.map((it) => `
+    const linhas = itens.map((it) => {
+      const idx = RESULTADOS.indexOf(it);
+      const disp = (it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10);
+      const pub = proximoDiaUtil(disp);
+      const o = origem(it);
+      return `
       <tr>
         <td class="proc">${esc(itemProcesso(it))}</td>
-        <td class="tg"><span class="tag ${origemClasse(origem(it))}">${esc(origem(it))}</span></td>
+        <td class="tg">${o !== "Não identificado" ? `<span class="orig ${origemClasse(o)}">${esc(o)}</span>` : ""}</td>
         <td class="muted">${esc(it._orgaoNome)}</td>
-        <td class="muted dt">${br(it.data_disponibilizacao || it.datadisponibilizacao)}</td>
-        <td class="muted lk">${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">abrir</a>` : ""}</td>
-      </tr>`).join("");
+        <td class="muted dt" title="Disponibilização">${br(disp)}</td>
+        <td class="dt" title="Publicação (1º dia útil após a disponibilização, calendário TJAC)">${br(pub)}</td>
+        <td class="dt" title="Início do prazo (1º dia útil após a publicação)">${br(proximoDiaUtil(pub))}</td>
+        <td class="acoes">
+          <button type="button" data-acao="copiarCert" data-i="${idx}">Certidão</button>
+          <button type="button" data-acao="prazo" data-i="${idx}">Prazo</button>
+          ${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Doc.</a>` : ""}
+        </td>
+      </tr>`;
+    }).join("");
     return `<div class="lista-grupo">
       <h3>${esc(tipo)} <span class="n">${itens.length}</span>
         <button type="button" data-copiar-tipo="${esc(tipo)}">Copiar lista</button></h3>
-      <table>${linhas}</table>
+      <table><thead><tr><th>Processo</th><th></th><th>Órgão</th><th>Disponib.</th><th>Publicação</th><th>Início prazo</th><th></th></tr></thead><tbody>${linhas}</tbody></table>
     </div>`;
   }).join("");
 }
@@ -905,7 +960,7 @@ function cardHtml(it) {
       <span class="proc">${esc(itemProcesso(it))}</span>
       ${o !== "Não identificado" ? `<span class="orig ${origemClasse(o)}">${esc(o)}</span>` : ""}
       ${cancelado ? `<span class="tag red">Cancelada${it.motivo_cancelamento ? ": " + esc(it.motivo_cancelamento) : ""}</span>` : ""}
-      <span class="data" title="Disponibilização. Publicação: ${br(proximoDiaUtil(disp))}">${br(disp)}</span>
+      <span class="data">Disponib. ${br(disp)} · Publ. <b>${br(proximoDiaUtil(disp))}</b> · Início do prazo <b>${br(proximoDiaUtil(proximoDiaUtil(disp)))}</b></span>
     </div>
     <div class="texto">${destacar(it._textoPuro, tipo)}</div>
     <div class="actions">
@@ -947,10 +1002,10 @@ function calcularPrazo(disp, dias, tipo) {
   let d = pub, contados = 0, inicio = "", fim = "";
   let guarda = 0;
   if (tipo === "civel") {
-    // Dias úteis; exclui o dia da publicação; prazos suspensos de 20/12 a 20/01 (CPC, art. 220).
+    // Dias úteis; exclui o dia da publicação; não corre de 20/12 a 20/01 (CPC, art. 220).
     while (contados < dias && guarda++ < 2000) {
       d = addDias(d, 1);
-      const mot = motivoNaoUtil(d, extras) || (naSuspensaoCivel(d) ? "prazos suspensos (CPC, art. 220)" : "");
+      const mot = motivoNaoUtil(d, extras);
       if (mot) { passos.push(`${br(d)} – não conta: ${mot}`); continue; }
       contados++;
       if (!inicio) inicio = d;
@@ -963,7 +1018,7 @@ function calcularPrazo(disp, dias, tipo) {
     d = proximoDiaUtil(pub);
     inicio = d;
     while (guarda++ < 2000) {
-      if (noRecesso(d)) { passos.push(`${br(d)} – não conta: recesso forense`); d = addDias(d, 1); continue; }
+      if (noRecesso(d)) { passos.push(`${br(d)} – não conta: ${nomeRecesso(d)}`); d = addDias(d, 1); continue; }
       contados++;
       passos.push(`${br(d)} – dia ${contados}${motivoNaoUtil(d, extras) ? ` (${motivoNaoUtil(d, extras)})` : ""}`);
       if (contados === dias) break;
@@ -975,7 +1030,10 @@ function calcularPrazo(disp, dias, tipo) {
       fim = addDias(fim, 1);
     }
   }
-  return { pub, inicio, fim, passos };
+  const avisos = Object.entries(PREVISTOS)
+    .filter(([dt]) => dt > disp && dt <= fim && !motivoNaoUtil(dt, extras))
+    .map(([dt, nome]) => `${br(dt)} – ${nome}`);
+  return { pub, inicio, fim, passos, avisos };
 }
 
 function rodarCalc() {
@@ -994,7 +1052,8 @@ function rodarCalc() {
     <div class="linha fim"><span>Prazo final (${dias} dias ${tipo === "civel" ? "úteis" : "corridos"})</span><b>${br(r.fim)} (${NOMES_DIA[diaSemana(r.fim)]})</b></div>
     <div class="quick" style="margin-top:10px"><button type="button" id="cCopiar">Copiar resultado</button></div>
     <details><summary>Ver dia a dia</summary><ol style="list-style:none;padding-left:0">${r.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol></details>
-    <div class="aviso">Considera os feriados do 2º grau (Rio Branco) da portaria do TJAC de 2026${anoProv ? ", as datas de 2027 ainda provisórias" : ""}, o recesso de 20/12 a 06/01 e os dias que você incluir em Ferramentas. Confira antes de certificar.</div>
+    ${r.avisos.length ? `<div class="status warn" style="margin-top:12px">Atenção: no período há dia(s) que devem ser feriado mas ainda não estão cadastrados no eproc e <b>não</b> entraram na conta:<br>${r.avisos.map(esc).join("<br>")}</div>` : ""}
+    <div class="aviso">Considera a tabela de feriados do eproc/TJAC${anoProv ? " (2027 em diante como cadastrado hoje)" : ""}, o recesso (20/12 a 06/01), as férias dos advogados (07/01 a 20/01) e os dias que você incluir em Ferramentas. Confira antes de certificar.</div>
   </div>`;
   $("cCopiar").onclick = () => copiar(
     `Disponibilização: ${br(disp)}\nPublicação: ${br(r.pub)}\nInício do prazo: ${br(r.inicio)}\nPrazo final (${dias} dias ${tipo === "civel" ? "úteis" : "corridos"}): ${br(r.fim)}`

@@ -22,6 +22,6 @@ Versão de teste, ao lado da página atual (`../index.html`). Abra `v2/index.htm
 - **Calculadora de prazos** (botão na lateral ou "Calcular prazo" em cada publicação):
   - Publicação = 1º dia útil após a disponibilização; prazo começa no 1º dia útil seguinte (Lei 11.419/2006, art. 4º, §§ 3º e 4º).
   - Cível: dias úteis (CPC, art. 219), exclui o dia do começo e inclui o do vencimento (art. 224), prazos suspensos de 20/12 a 20/01 (art. 220).
-  - Penal: dias corridos (CPP, art. 798), sem contar o recesso de 20/12 a 06/01; vencimento em dia sem expediente prorroga para o próximo dia útil.
+  - Penal: dias corridos (CPP, art. 798), sem contar de 20/12 a 20/01; vencimento em dia sem expediente prorroga para o próximo dia útil.
   - Prazo em dobro opcional (CPC, arts. 180, 183 e 186).
-  - Feriados: Portaria PRESI TJAC nº 6569/2025 (2026), só os que valem para Rio Branco/2º grau. 2027 está provisório até a portaria sair. Dá pra incluir outros dias sem prazo em Ferramentas.
+  - Feriados: tabela de feriados do eproc/TJAC (2026 a 2028, como cadastrada em 16/12/2026). Feriados prováveis que ainda não estão no eproc (ex.: Carnaval 2027) geram aviso; (recesso 20/12–06/01 e férias dos advogados 07–20/01 sem prazo). 2027 está provisório até a portaria sair. Dá pra incluir outros dias sem prazo em Ferramentas.
