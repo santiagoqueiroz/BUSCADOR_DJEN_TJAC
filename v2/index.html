@@ -179,6 +179,7 @@
   .lista-grupo td.proc { font-family: ui-monospace, Consolas, monospace; font-weight: 600; white-space: nowrap; width: 1%; }
   .lista-grupo td.muted { color: var(--muted); font-size: 13px; }
   .lista-grupo td.tg { width: 70px; }
+  .lista-grupo td.tp { font-weight: 600; }
   .lista-grupo th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 6px 2px; }
   .lista-grupo td.acoes { white-space: nowrap; text-align: right; width: 1%; }
   .lista-grupo td.acoes button, .lista-grupo td.acoes a { font-size: 13px; padding: 0; margin-left: 10px; border: 0; background: none; color: var(--brand); text-decoration: none; cursor: pointer; }
@@ -886,13 +887,14 @@ function render() {
 
   // Agrupa por órgão quando houver mais de um.
   const grupos = {};
-  vis.forEach((it) => { (grupos[it._orgaoNome] ||= []).push(it); });
+  const porProc = !!(ULTIMA_CONSULTA && ULTIMA_CONSULTA.processo);
+  vis.forEach((it) => { (grupos[porProc ? "" : it._orgaoNome] ||= []).push(it); });
   const nomesGrupos = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "pt-BR"));
 
   lista.innerHTML = nomesGrupos.map((g) => {
     const titulo = nomesGrupos.length > 1 ? `<div class="group-title">${esc(g)} · ${grupos[g].length}</div>` : "";
     return titulo + grupos[g]
-      .sort((a, b) => String(b.data_disponibilizacao).localeCompare(String(a.data_disponibilizacao)))
+      .sort((a, b) => String(a.data_disponibilizacao).localeCompare(String(b.data_disponibilizacao)))
       .map(cardHtml).join("");
   }).join("") || `<div class="empty panel"><strong>Nenhum resultado com esse filtro</strong></div>`;
 
@@ -915,10 +917,13 @@ function ligarToolbar() {
 // Modo lista: processos agrupados pelo tipo de documento.
 function listaHtml(vis) {
   if (!vis.length) return `<div class="empty panel"><strong>Nenhum resultado com esse filtro</strong></div>`;
+  const dataDe = (it) => String(it.data_disponibilizacao || it.datadisponibilizacao || "");
+  // Busca por nº do processo: uma lista só, em ordem cronológica (com a coluna Tipo).
+  const porProcesso = !!(ULTIMA_CONSULTA && ULTIMA_CONSULTA.processo);
   const grupos = {};
-  vis.forEach((it) => { (grupos[it.tipoDocumento || "Sem tipo"] ||= []).push(it); });
+  vis.forEach((it) => { (grupos[porProcesso ? "Histórico de publicações do processo" : (it.tipoDocumento || "Sem tipo")] ||= []).push(it); });
   return Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([tipo, itens]) => {
-    itens.sort((a, b) => itemProcesso(a).localeCompare(itemProcesso(b)));
+    itens.sort((a, b) => dataDe(a).localeCompare(dataDe(b)) || itemProcesso(a).localeCompare(itemProcesso(b)));
     const linhas = itens.map((it) => {
       const idx = RESULTADOS.indexOf(it);
       const disp = (it.data_disponibilizacao || it.datadisponibilizacao || "").slice(0, 10);
@@ -926,7 +931,7 @@ function listaHtml(vis) {
       const o = origem(it);
       return `
       <tr>
-        <td class="proc">${esc(itemProcesso(it))}</td>
+        <td class="${porProcesso ? "tp" : "proc"}">${porProcesso ? esc(it.tipoDocumento || "Sem tipo") : esc(itemProcesso(it))}</td>
         <td class="tg">${o !== "Não identificado" ? `<span class="orig ${origemClasse(o)}">${esc(o)}</span>` : ""}</td>
         <td class="muted">${esc(it._orgaoNome)}</td>
         <td class="muted dt" title="Disponibilização">${br(disp)}</td>
@@ -941,8 +946,8 @@ function listaHtml(vis) {
     }).join("");
     return `<div class="lista-grupo">
       <h3>${esc(tipo)} <span class="n">${itens.length}</span>
-        <button type="button" data-copiar-tipo="${esc(tipo)}">Copiar lista</button></h3>
-      <table><thead><tr><th>Processo</th><th></th><th>Órgão</th><th>Disponib.</th><th>Publicação</th><th>Início prazo</th><th></th></tr></thead><tbody>${linhas}</tbody></table>
+        ${porProcesso ? "" : `<button type="button" data-copiar-tipo="${esc(tipo)}">Copiar lista</button>`}</h3>
+      <table><thead><tr><th>${porProcesso ? "Tipo" : "Processo"}</th><th></th><th>Órgão</th><th>Disponib.</th><th>Publicação</th><th>Início prazo</th><th></th></tr></thead><tbody>${linhas}</tbody></table>
     </div>`;
   }).join("");
 }
