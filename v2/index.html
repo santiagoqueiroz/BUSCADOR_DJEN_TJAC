@@ -241,9 +241,13 @@
     <div class="quick">
       <button type="button" data-dias="0">Hoje</button>
       <button type="button" data-dias="1">Ontem</button>
-      <button type="button" data-dias="7">Últimos 7 dias</button>
-      <button type="button" data-dias="30">Últimos 30 dias</button>
+      <button type="button" data-dias="7">7 dias</button>
+      <button type="button" data-dias="30">30 dias</button>
+      <button type="button" data-dias="60">60 dias</button>
+      <button type="button" data-dias="90">90 dias</button>
     </div>
+
+    <div class="hint">Datas em branco = últimos 90 dias.</div>
 
     <label for="processo">Nº do processo</label>
     <input type="text" id="processo" placeholder="0000000-00.0000.8.01.0000" autocomplete="off" />
@@ -659,8 +663,9 @@ async function consultar() {
   const processo = soDigitos($("processo").value);
   const manual = $("orgaoManual").value.trim();
   const escolha = manual || $("orgao").value;
-  let ini = $("dataIni").value || hojeISO();
-  let fim = $("dataFim").value || ini;
+  // Padrão: últimos 90 dias quando as datas ficam em branco.
+  let ini = $("dataIni").value || hojeISO(90);
+  let fim = $("dataFim").value || hojeISO();
   if (fim < ini) [ini, fim] = [fim, ini];
 
   if ($("processo").value.trim() && processo.length !== 20) {
@@ -1155,8 +1160,6 @@ function abrirCalc(disp, it) {
 /* ===================== Inicialização ===================== */
 
 function init() {
-  $("dataIni").value = hojeISO();
-  $("dataFim").value = hojeISO();
   $("modeloCert").value = localStorage.getItem("djen_modelo_cert_v3") || MODELO_PADRAO;
   montarSelectOrgaos();
 
